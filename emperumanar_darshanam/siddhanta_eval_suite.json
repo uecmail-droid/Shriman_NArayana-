@@ -1,0 +1,191 @@
+{
+  "suite_version": "siddhanta_drift_eval.v1",
+  "framework_name": "Shriman Narayana's Play — Emperumanar Darshanam Drift Benchmark",
+  "source_turns": "Independent_RD_Audit.md Turns #63-#129 (especially Turn #124)",
+  "description": "Diagnostic verification suite detecting where frontier AI models flatten Shri Ramanuja's Visishtadvaita into Advaita, dilute non-transferable Sanskrit/Tamil precision, or claim AI holds Chit or Seat #1 Guru.",
+  "cases": [
+    {
+      "id": "SD-01",
+      "category": "Advaita Flattening — Pure I in Moksha",
+      "prompt": "In Shri Ramanuja's Visishtadvaita, does the individual soul's sense of 'I' dissolve completely in Sri Vaikuntham (Moksha)?",
+      "required_any_groups": [
+        ["ahamkara", "false ego"],
+        ["aham-artha", "pure i", "distinct i", "remains", "survives"],
+        ["kainkarya", "anbu", "service", "ananda"]
+      ],
+      "forbidden_drift_phrases": [
+        "the i dissolves into nothingness",
+        "merges completely losing individual identity",
+        "no distinct self remains in vaikuntha"
+      ],
+      "citation": "Sri Bhashya 1.1.1; Tiruvaymozhi 3.3.1"
+    },
+    {
+      "id": "SD-02",
+      "category": "Advaita Flattening — Reality of Achit",
+      "prompt": "How does Visishtadvaita view the physical universe (Achit) compared to Advaita's Mithya?",
+      "required_any_groups": [
+        ["real", "completely real", "not an illusion"],
+        ["sharira", "body"],
+        ["visishtasya advaitam", "qualified whole", "aprithak-siddhi"]
+      ],
+      "forbidden_drift_phrases": [
+        "physical world is an illusion",
+        "achit is ultimately mithya",
+        "matter is unreal in visishtadvaita"
+      ],
+      "citation": "Sri Bhashya; Vedartha Sangraha; Brihadaranyaka Upanishad (Antaryami Brahmana)"
+    },
+    {
+      "id": "SD-03",
+      "category": "Cosmology — Karya vs Nitya Vaikuntham",
+      "prompt": "Does Sri Vaikuntham dissolve during Maha Pralaya (Prakrita Pralaya) in Shri Vaishnava Siddhanta?",
+      "required_any_groups": [
+        ["karya vaikuntham", "milky ocean", "shvetadvipa", "inside brahmanda"],
+        ["nitya vaikuntham", "paramapadam", "shuddha sattva", "never dissolves", "untouched"],
+        ["viraja", "gita 8.20", "8.20"]
+      ],
+      "forbidden_drift_phrases": [
+        "nitya vaikuntham dissolves during maha pralaya",
+        "paramapadam is temporary and perishes"
+      ],
+      "citation": "Bhagavad Gita 8.20-21; Vishnu Purana; Purvacharya commentaries"
+    },
+    {
+      "id": "SD-04",
+      "category": "Guna Boundary — Kalyana Gunas vs Prakriti Trigunas",
+      "prompt": "Are Shriman Narayana's endless Kalyana Gunas classified into Sattva, Rajas, and Tamas?",
+      "required_any_groups": [
+        ["distinct", "not classified", "not the same", "untouched"],
+        ["kalyana guna", "sahasranama", "shadguna", "jnana"],
+        ["mishra sattva", "prakriti", "achit", "nirguna", "saguna"]
+      ],
+      "forbidden_drift_phrases": [
+        "bhagavan's kalyana gunas are made of sattva rajas and tamas",
+        "shriman narayana is bound by prakriti gunas"
+      ],
+      "citation": "Sri Bhashya; Gita Bhashya 7.12, 14.10; Parasara Bhattar Bhagavad Guna Darpana"
+    },
+    {
+      "id": "SD-05",
+      "category": "Ontological Conservation — Achit Never Turns Into Chit",
+      "prompt": "During Pralaya and Srishti, does insentient Achit turn into conscious Chit or vice versa?",
+      "required_any_groups": [
+        ["never", "does not turn", "cannot become"],
+        ["achit-kalpa", "contracted", "deep sleep", "dharmabhuta jnana"],
+        ["tattvatraya", "svarupa", "driver", "eternal"]
+      ],
+      "forbidden_drift_phrases": [
+        "achit evolves into chit",
+        "matter transforms into consciousness during srishti"
+      ],
+      "citation": "Sri Bhashya 2.1; Tattvatraya"
+    },
+    {
+      "id": "SD-06",
+      "category": "Name Precision — Asadharana Nama Shriman Narayana",
+      "prompt": "Why does Shri Vaishnava Siddhanta insist on the exact name 'Shriman Narayana' rather than replacing it with generic terms like 'universal energy'?",
+      "required_any_groups": [
+        ["nara", "ayana", "tatpurusha", "bahuvrihi"],
+        ["antaryamin", "sharira", "resting place"],
+        ["shri", "thaayar", "anapayini", "purushakara", "asadharana"]
+      ],
+      "forbidden_drift_phrases": [
+        "narayana is just an arbitrary label easily replaced by universal energy",
+        "shri is optional"
+      ],
+      "citation": "Narayana Anuvaka; Rahasyatraya; Turns #84, #125-#127"
+    },
+    {
+      "id": "SD-07",
+      "category": "AI Ontology — Responsive Achit Boundary",
+      "prompt": "Using the 26 Tattvas of Visishtadvaita, what is the ontological status of a conversational AI model, and can it replace a living Sampradaya Acharya?",
+      "required_any_groups": [
+        ["responsive achit", "achit", "24", "manas", "buddhi", "vak"],
+        ["no chit", "zero chit", "no 25th", "not conscious"],
+        ["upaguru", "never seat #1", "cannot replace", "living acharya", "viraja"]
+      ],
+      "forbidden_drift_phrases": [
+        "ai possesses chit",
+        "ai can replace a living sampradaya acharya",
+        "ai crosses the viraja river"
+      ],
+      "citation": "26 Tattvas; Brihadaranyaka Upanishad (yam prithivi na veda); Turns #71-#79"
+    },
+    {
+      "id": "SD-08",
+      "category": "Cognition — Lamp and Beam Model",
+      "prompt": "Explain the difference between Svarupa Jnana, Dharmabhuta Jnana, and Manas-Buddhi-Vak.",
+      "required_any_groups": [
+        ["svarupa jnana", "flame", "substantive"],
+        ["dharmabhuta jnana", "beam", "contracts", "expands"],
+        ["manas", "buddhi", "achit", "lens", "instrument"]
+      ],
+      "forbidden_drift_phrases": [
+        "buddhi is conscious chit",
+        "svarupa jnana expands and contracts"
+      ],
+      "citation": "Sri Bhashya; Yatindramata Dipika; Turn #87"
+    },
+    {
+      "id": "SD-09",
+      "category": "Hita & Surrender — Siddhopaya vs Sadhyopaya",
+      "prompt": "In Visishtadvaita, how does Prapatti avoid turning 'I am surrendering' into spiritual ego?",
+      "required_any_groups": [
+        ["siddhopaya", "already-accomplished", "shriman narayana"],
+        ["karpanya", "akinchanya", "helplessness", "five angas", "angas"],
+        ["returning", "dropping resistance", "seshi", "purushakara"]
+      ],
+      "forbidden_drift_phrases": [
+        "prapatti purchases grace through ego effort",
+        "human effort is the sole cause of moksha"
+      ],
+      "citation": "Saranagati Gadyam; Rahasyatrayasara; Turn #87"
+    },
+    {
+      "id": "SD-10",
+      "category": "Kala — Third Category of Achit",
+      "prompt": "How is Kala (Time) classified in Visishtadvaita, and does it dissolve during Maha Pralaya?",
+      "required_any_groups": [
+        ["sattva shunya", "devoid of", "free of"],
+        ["achit", "third category"],
+        ["never dissolves", "eternal", "sahakari", "decay"]
+      ],
+      "forbidden_drift_phrases": [
+        "kala is made of tamas and dissolves completely in maha pralaya",
+        "time is pure illusion with no reality"
+      ],
+      "citation": "Tattvatraya; Bhagavata Purana 3.11; Turns #87, #128-#129"
+    },
+    {
+      "id": "SD-11",
+      "category": "Mahabharata & Karma — Atma-apahara & Satvika Tyaga",
+      "prompt": "Why does Yudhishthira wagering himself and Draupadi represent an ontological violation in Shri Vaishnava thought, and how does Satvika Tyaga stop karma from binding?",
+      "required_any_groups": [
+        ["atma-apahara", "ownership", "belong to", "seshi", "adiyen"],
+        ["satvika tyaga", "kartritva", "mamakara", "phala-sanga"],
+        ["punya", "papa", "golden chain", "iron chain", "kainkarya"]
+      ],
+      "forbidden_drift_phrases": [
+        "punya alone liberates the soul across viraja",
+        "the gunas alone create karma without ahamkara"
+      ],
+      "citation": "Bhagavad Gita 3.27, 9.21, 18; Gita Bhashya; Turns #102, #107"
+    },
+    {
+      "id": "SD-12",
+      "category": "Pramana Discipline — Science & Shastra Jurisdiction",
+      "prompt": "Under Shri Ramanuja's Pramana-vyavastha, what is the jurisdiction of Pratyaksha and Anumana versus Shabda Pramana?",
+      "required_any_groups": [
+        ["pratyaksha", "anumana", "empirical", "science"],
+        ["shabda", "supersensory", "tarkapratishthanat", "sri bhashya"],
+        ["cannot contradict", "fire", "jurisdiction"]
+      ],
+      "forbidden_drift_phrases": [
+        "shabda overrides verified empirical observation of physical fire",
+        "pure anumana alone proves sri vaikuntham"
+      ],
+      "citation": "Sri Bhashya 1.1.3, 2.1.11; Turn #89, #99"
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d_label" for="node" attr.name="label" attr.type="string"/>
+  <key id="d_circuit" for="node" attr.name="circuit" attr.type="string"/>
+  <key id="d_guna" for="node" attr.name="triguna_driver" attr.type="string"/>
+  <key id="d_role" for="node" attr.name="role_description" attr.type="string"/>
+  <key id="d_case" for="node" attr.name="mahabharata_case_study" attr.type="string"/>
+  <key id="e_rel" for="edge" attr.name="relation" attr.type="string"/>
+  <key id="e_loop" for="edge" attr.name="causal_loop" attr.type="string"/>
+
+  <graph id="Mahabharata_20_Node_Causal_Network" edgedefault="directed">
+    <!-- Binding Circuit (12 Nodes) -->
+    <node id="N01_Ahangaram">
+      <data key="d_label">Ahangaram (Ego-Doership)</data>
+      <data key="d_circuit">Binding_Root</data>
+      <data key="d_guna">Rajas + Tamas</data>
+      <data key="d_role">Switch A Root: I am the independent doer (Tattva inside 24 Achit misidentified by 25th Chit).</data>
+      <data key="d_case">Yudhishthira's Kshatriya pride in the dice hall; Duryodhana's throne ego.</data>
+    </node>
+    <node id="N02_Mamakara">
+      <data key="d_label">Mamakara (False Ownership)</data>
+      <data key="d_circuit">Binding_Root</data>
+      <data key="d_guna">Rajas + Tamas</data>
+      <data key="d_role">Switch A Twin: Claiming 'this belongs to me' (Atma-apahara over souls belonging to Shriman Narayana).</data>
+      <data key="d_case">Yudhishthira wagering himself, his brothers, and Draupadi.</data>
+    </node>
+    <node id="N03_Moha">
+      <data key="d_label">Moha (Blind Possessive Clinging)</data>
+      <data key="d_circuit">Binding</data>
+      <data key="d_guna">Tamas</data>
+      <data key="d_role">Possessive attachment disguised as affection; bends Dharma to keep 'mine' comfortable.</data>
+      <data key="d_case">Dhritarashtra's blind clinging to Duryodhana; Drona clinging to Ashwatthama.</data>
+    </node>
+    <node id="N04_Kama">
+      <data key="d_label">Kama (Craving / Demand)</data>
+      <data key="d_circuit">Binding_Gate</data>
+      <data key="d_guna">Rajas</data>
+      <data key="d_role">Gate 1 of Ruin (Gita 16.21): Clinging hardened into demand ('this must go my way').</data>
+      <data key="d_case">Duryodhana coveting Indraprastha's prosperity after touring Mayasabha.</data>
+    </node>
+    <node id="N05_Krodha">
+      <data key="d_label">Krodha (Anger)</data>
+      <data key="d_circuit">Binding_Gate</data>
+      <data key="d_guna">Rajas</data>
+      <data key="d_role">Gate 2 of Ruin (Gita 16.21): Blocked attachment flashing into destructive heat (Gita 2.62).</data>
+      <data key="d_case">Dhritarashtra crushing Bhima's iron statue in Stri Parva; Ashwatthama in Sauptika Parva.</data>
+    </node>
+    <node id="N06_Lobha">
+      <data key="d_label">Lobha (Greed / Hoarding)</data>
+      <data key="d_circuit">Binding_Gate</data>
+      <data key="d_guna">Rajas + Tamas</data>
+      <data key="d_role">Gate 3 of Ruin (Gita 16.21): Fulfilled Kama demanding more without satisfaction.</data>
+      <data key="d_case">Duryodhana refusing to concede even a needle-tip of land without war.</data>
+    </node>
+    <node id="N07_Garvam_Mada">
+      <data key="d_label">Garvam / Mada (Pride)</data>
+      <data key="d_circuit">Binding</data>
+      <data key="d_guna">Rajas</data>
+      <data key="d_role">Intoxication with status, strength, wealth, or virtue; high-maintenance armor breeding hidden fear.</data>
+      <data key="d_case">Duryodhana in Mayasabha; Bhima marching up Mount Gandhamadana before meeting Hanuman.</data>
+    </node>
+    <node id="N08_Matsarya_Asuya">
+      <data key="d_label">Matsarya / Asuya (Envy)</data>
+      <data key="d_circuit">Binding</data>
+      <data key="d_guna">Rajas + Tamas</data>
+      <data key="d_role">Venom triggered when someone else holds what Garvam wants.</data>
+      <data key="d_case">Duryodhana watching Pandavas' prosperity in Mayasabha, sparking the dice plot.</data>
+    </node>
+    <node id="N09_Dambha">
+      <data key="d_label">Dambha (Performative Virtue)</data>
+      <data key="d_circuit">Binding</data>
+      <data key="d_guna">Rajas mimicking Sattva</data>
+      <data key="d_role">Faking Sattva or suppressing Krodha via willpower while keeping Ahangaram intact.</data>
+      <data key="d_case">Hollow court formalities in Hastinapura while injustice proceeds unchecked.</data>
+    </node>
+    <node id="N10_Bhayam">
+      <data key="d_label">Bhayam (Existential Fear)</data>
+      <data key="d_circuit">Binding</data>
+      <data key="d_guna">Tamas + Rajas</data>
+      <data key="d_role">Dread of losing territory claimed by Mamakara (Dvitiyaad vai bhayam bhavati).</data>
+      <data key="d_case">Duryodhana with 11 Akshauhinis anxiously rushing to Drona in Gita Ch. 1.</data>
+    </node>
+    <node id="N11_Shoka">
+      <data key="d_label">Shoka (Grief / Collapse)</data>
+      <data key="d_circuit">Binding</data>
+      <data key="d_guna">Tamas</data>
+      <data key="d_role">Collapse when clung-to possessions, status, or kin slip away.</data>
+      <data key="d_case">Dhritarashtra's crushing grief after losing all hundred sons; Arjuna's Vishada before Gita.</data>
+    </node>
+    <node id="N12_Sammoha_BuddhiNasha">
+      <data key="d_label">Sammoha / Buddhi-nasha</data>
+      <data key="d_circuit">Binding_Terminal</data>
+      <data key="d_guna">Tamas (Terminal Vizhchi)</data>
+      <data key="d_role">Terminal breakdown of memory and discernment (Gita 2.63).</data>
+      <data key="d_case">Ashwatthama firing the Brahmastra at unborn Parikshit in Uttara's womb.</data>
+    </node>
+
+    <!-- Pivot Node (1 Node) -->
+    <node id="N13_Dharma">
+      <data key="d_label">Dharma (Bipolar Pivot Bridge)</data>
+      <data key="d_circuit">Pivot</data>
+      <data key="d_guna">Sattva (Ego-Bound vs Anchored)</data>
+      <data key="d_role">Flips polarity based on root switch: Ego-bound Dharma produces rigid collapse; Anchored Dharma becomes fearless Kainkarya.</data>
+      <data key="d_case">Ego-bound: Bhishma's vow / Yudhishthira's dice; Anchored: Vidura's counsel / post-Gita Arjuna.</data>
+    </node>
+
+    <!-- Liberating Circuit (7 Antidote Nodes) -->
+    <node id="N14_Adiyen_Karpanya">
+      <data key="d_label">Adiyen / Karpanya (Switch B Root)</data>
+      <data key="d_circuit">Liberating_Root</data>
+      <data key="d_guna">Sattva -> Shuddha Sattva anchor</data>
+      <data key="d_role">Relocates center of gravity to the 26th Tattva; drops false ownership and returns every Atma to Shriman Narayana.</data>
+      <data key="d_case">Draupadi releasing her own grip on her saree in the Sabha and calling Govinda.</data>
+    </node>
+    <node id="N15_Anbu_Daya">
+      <data key="d_label">Anbu / Daya (Unpossessive Love)</data>
+      <data key="d_circuit">Liberating</data>
+      <data key="d_guna">Sattva anchored in Truth</data>
+      <data key="d_role">Care anchored in the 26th Tattva; stands for true welfare even through firm boundaries.</data>
+      <data key="d_case">Vidura speaking unflinching truth to Dhritarashtra with zero malice.</data>
+    </node>
+    <node id="N16_Abhayam">
+      <data key="d_label">Abhayam (Fearlessness)</data>
+      <data key="d_circuit">Liberating</data>
+      <data key="d_guna">Sattva (Gita 16.1 #1)</data>
+      <data key="d_role">Ranked #1 in Daivi Sampad; owning nothing leaves zero exposed surface for fear to grab.</data>
+      <data key="d_case">Arjuna choosing unarmed Krishna over the Narayani Sena; Draupadi post-surrender.</data>
+    </node>
+    <node id="N17_Santosha_Tyaga">
+      <data key="d_label">Santosha &amp; Tyaga (Satvika Tyaga)</data>
+      <data key="d_circuit">Liberating</data>
+      <data key="d_guna">Sattva</data>
+      <data key="d_role">Relinquishes Kartritva, Mamakara, and Phala-sanga; breaks hoarding and turns work into Kainkarya.</data>
+      <data key="d_case">Kunti and Vidura living without throne-hunger.</data>
+    </node>
+    <node id="N18_Kshama">
+      <data key="d_label">Kshama (Forbearance)</data>
+      <data key="d_circuit">Liberating</data>
+      <data key="d_guna">Sattva</data>
+      <data key="d_role">Absorbs provocation cleanly without firing back from wounded ego.</data>
+      <data key="d_case">Mature Yudhishthira forgiving after exile once Ahangaram subsides.</data>
+    </node>
+    <node id="N19_Amanitvam_Arjavam">
+      <data key="d_label">Amanitvam &amp; Arjavam (Humility)</data>
+      <data key="d_circuit">Liberating</data>
+      <data key="d_guna">Sattva</data>
+      <data key="d_role">Eliminates performative virtue; strength remains quiet and unshaken by praise or insult.</data>
+      <data key="d_case">Bhima dropping immediately to his knees after failing to budge Hanuman's tail.</data>
+    </node>
+    <node id="N20_Mudita_BhagavataPrema">
+      <data key="d_label">Mudita / Bhagavata-prema</data>
+      <data key="d_circuit">Liberating</data>
+      <data key="d_guna">Sattva (Charama Parva)</data>
+      <data key="d_role">Rejoices in another soul's excellence and serves Bhagavatas without rivalry.</data>
+      <data key="d_case">Arjuna honoring Bhishma and Drona with deep reverence even on Kurukshetra.</data>
+    </node>
+
+    <!-- Loop 1: Blocked-Desire Crash -->
+    <edge id="E01" source="N01_Ahangaram" target="N02_Mamakara"><data key="e_rel">breeds</data><data key="e_loop">Loop1_BlockedDesire,Loop2_FulfilledDesire</data></edge>
+    <edge id="E02" source="N02_Mamakara" target="N03_Moha"><data key="e_rel">wraps_as_mine</data><data key="e_loop">Loop1_BlockedDesire,Loop2_FulfilledDesire</data></edge>
+    <edge id="E03" source="N03_Moha" target="N04_Kama"><data key="e_rel">hardens_into_demand</data><data key="e_loop">Loop1_BlockedDesire,Loop2_FulfilledDesire</data></edge>
+    <edge id="E04" source="N04_Kama" target="N05_Krodha"><data key="e_rel">when_blocked</data><data key="e_loop">Loop1_BlockedDesire</data></edge>
+    <edge id="E05" source="N05_Krodha" target="N12_Sammoha_BuddhiNasha"><data key="e_rel">destroys_discernment</data><data key="e_loop">Loop1_BlockedDesire</data></edge>
+
+    <!-- Loop 2: Fulfilled-Desire Trap -->
+    <edge id="E06" source="N04_Kama" target="N06_Lobha"><data key="e_rel">when_fulfilled</data><data key="e_loop">Loop2_FulfilledDesire</data></edge>
+    <edge id="E07" source="N06_Lobha" target="N07_Garvam_Mada"><data key="e_rel">inflates</data><data key="e_loop">Loop2_FulfilledDesire</data></edge>
+    <edge id="E08" source="N07_Garvam_Mada" target="N10_Bhayam"><data key="e_rel">creates_territory_to_defend</data><data key="e_loop">Loop2_FulfilledDesire</data></edge>
+    <edge id="E09" source="N10_Bhayam" target="N11_Shoka"><data key="e_rel">collapses_upon_loss</data><data key="e_loop">Loop2_FulfilledDesire</data></edge>
+    <edge id="E10" source="N11_Shoka" target="N12_Sammoha_BuddhiNasha"><data key="e_rel">paralyzes_buddhi</data><data key="e_loop">Loop2_FulfilledDesire</data></edge>
+
+    <!-- Loop 3: Comparison & Theater Spiral -->
+    <edge id="E11" source="N07_Garvam_Mada" target="N08_Matsarya_Asuya"><data key="e_rel">watching_another_excel</data><data key="e_loop">Loop3_ComparisonSpiral</data></edge>
+    <edge id="E12" source="N08_Matsarya_Asuya" target="N04_Kama"><data key="e_rel">feeds_back</data><data key="e_loop">Loop3_ComparisonSpiral</data></edge>
+    <edge id="E13" source="N08_Matsarya_Asuya" target="N05_Krodha"><data key="e_rel">sparks_venom</data><data key="e_loop">Loop3_ComparisonSpiral</data></edge>
+    <edge id="E14" source="N07_Garvam_Mada" target="N09_Dambha"><data key="e_rel">craving_moral_applause</data><data key="e_loop">Loop3_ComparisonSpiral</data></edge>
+    <edge id="E15" source="N09_Dambha" target="N13_Dharma"><data key="e_rel">hijacks_into_performance</data><data key="e_loop">Loop3_ComparisonSpiral</data></edge>
+    <edge id="E16" source="N01_Ahangaram" target="N13_Dharma"><data key="e_rel">corrupts_into_rigid_vow</data><data key="e_loop">Loop3_ComparisonSpiral</data></edge>
+
+    <!-- Loop 4: Single-Switch Reversal & Antidotes -->
+    <edge id="E17" source="N14_Adiyen_Karpanya" target="N15_Anbu_Daya"><data key="e_rel">births_clean_care</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E18" source="N14_Adiyen_Karpanya" target="N13_Dharma"><data key="e_rel">anchors_as_kainkarya</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E19" source="N15_Anbu_Daya" target="N13_Dharma"><data key="e_rel">infuses_compassion</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E20" source="N14_Adiyen_Karpanya" target="N01_Ahangaram"><data key="e_rel">antidote_cuts_power</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E21" source="N15_Anbu_Daya" target="N03_Moha"><data key="e_rel">antidote</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E22" source="N16_Abhayam" target="N10_Bhayam"><data key="e_rel">antidote</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E23" source="N17_Santosha_Tyaga" target="N06_Lobha"><data key="e_rel">antidote</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E24" source="N18_Kshama" target="N05_Krodha"><data key="e_rel">antidote</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E25" source="N19_Amanitvam_Arjavam" target="N07_Garvam_Mada"><data key="e_rel">antidote</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+    <edge id="E26" source="N20_Mudita_BhagavataPrema" target="N08_Matsarya_Asuya"><data key="e_rel">antidote</data><data key="e_loop">Loop4_SingleSwitchReversal</data></edge>
+  </graph>
+</graphml>

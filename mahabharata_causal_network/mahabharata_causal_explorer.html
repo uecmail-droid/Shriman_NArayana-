@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mahabharata 20-Node Causal Network Explorer — Shriman Narayana's Play</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #171f27; --border: #2a3644; --text: #e6edf3; --muted: #8b9bb0;
+    --bind: #e05d5d; --bind-bg: #2b181b; --pivot: #e2b144; --pivot-bg: #2b2414;
+    --lib: #48b885; --lib-bg: #132820; --accent: #6cb4ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 24px; background: #131a21; border-bottom: 1px solid var(--border); }
+  button { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+  button:hover { border-color: var(--accent); }
+  button.active { background: #1f3349; border-color: var(--accent); color: #fff; font-weight: 600; }
+  main { display: grid; grid-template-columns: 1fr 370px; min-height: calc(100vh - 130px); }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .canvas-wrap { position: relative; overflow: auto; padding: 16px; }
+  svg { width: 100%; min-width: 780px; height: 640px; background: #11171d; border: 1px solid var(--border); border-radius: 10px; }
+  .node { cursor: pointer; transition: opacity 0.2s; }
+  .node rect { rx: 8; ry: 8; stroke-width: 2; }
+  .node text { font-size: 11px; fill: var(--text); pointer-events: none; font-weight: 600; }
+  .node .sub { font-size: 9.5px; fill: var(--muted); font-weight: 400; }
+  .edge { fill: none; stroke-width: 1.8; opacity: 0.65; transition: opacity 0.2s, stroke-width 0.2s; }
+  .edge.highlight { opacity: 1; stroke-width: 3; }
+  .dimmed { opacity: 0.14 !important; }
+  aside { border-left: 1px solid var(--border); background: var(--panel); padding: 20px; overflow-y: auto; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.76rem; font-weight: 600; margin-bottom: 8px; }
+  .badge.binding { background: var(--bind-bg); color: var(--bind); border: 1px solid var(--bind); }
+  .badge.pivot { background: var(--pivot-bg); color: var(--pivot); border: 1px solid var(--pivot); }
+  .badge.liberating { background: var(--lib-bg); color: var(--lib); border: 1px solid var(--lib); }
+  .card { background: #11171d; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  .card h4 { margin: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .card p, .card li { margin: 0; font-size: 0.9rem; line-height: 1.48; }
+  ul.links { padding-left: 18px; margin: 4px 0 0; }
+  .loop-box { font-size: 0.84rem; color: var(--muted); margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Mahabharata 20-Node Causal Network Explorer</h1>
+    <p>Root Switch: <strong>Ahangaram + Mamakara</strong> vs. <strong>Adiyen + Anbu</strong> &middot; Source: <em>Independent R&amp;D Audit</em> Turns #100&ndash;#107</p>
+  </div>
+  <div style="font-size:0.82rem;color:#8b9bb0;">Click any node to inspect triggers, consequences &amp; Mahabharata case study</div>
+</header>
+
+<div class="controls" id="controls">
+  <button class="active" data-filter="all">All 20 Nodes</button>
+  <button data-filter="binding">Binding Circuit (12)</button>
+  <button data-filter="pivot">Dharma Pivot (1)</button>
+  <button data-filter="liberating">Liberating Antidotes (7)</button>
+  <button data-loop="Loop1">Loop 1: Blocked-Desire Crash</button>
+  <button data-loop="Loop2">Loop 2: Fulfilled-Desire Trap</button>
+  <button data-loop="Loop3">Loop 3: Comparison &amp; Theater</button>
+  <button data-loop="Loop4">Loop 4: Single-Switch Reversal</button>
+</div>
+
+<main>
+  <div class="canvas-wrap">
+    <svg id="graph" viewBox="0 0 960 650"></svg>
+  </div>
+  <aside id="inspector">
+    <span class="badge pivot">Single Root Switch</span>
+    <h2 style="margin:6px 0 10px;font-size:1.15rem;">Select Any Node on the Graph</h2>
+    <p style="font-size:0.9rem;line-height:1.5;color:#b8c4d4;">
+      Every psychological crisis in the <em>Mahabharata</em> runs off one upstream binary switch inside <em>Manas</em> and <em>Buddhi</em>:
+      <strong>Ahangaram + Mamakara</strong> (false ownership) vs. <strong>Adiyen + Anbu</strong> (belonging to Shriman Narayana).
+    </p>
+    <div class="card">
+      <h4>Diagnostic Rule (Turn #105)</h4>
+      <p>Whenever <em>Krodha</em>, <em>Bhayam</em>, <em>Matsarya</em>, or <em>Shoka</em> flares up, trace two steps upstream&mdash;you will catch <em>Ahangaram</em> or <em>Mamakara</em> claiming ownership over something belonging to the 26th <em>Tattva</em>.</p>
+    </div>
+    <div class="loop-box">
+      <strong>Cytoscape File:</strong> Companion <code>mahabharata_guna_network.graphml</code> is in this same folder for full network analysis in Cytoscape.
+    </div>
+  </aside>
+</main>
+
+<script>
+const NODES = [
+  { id:"N01", label:"Ahangaram", sub:"Ego-Doership", group:"binding", x:120, y:70, guna:"Rajas + Tamas", role:"Switch A Root: 'I am the independent doer.' Sits inside the 24 Achit tattvas.", proof:"Yudhishthira's Kshatriya pride in the dice hall; Duryodhana's throne ego." },
+  { id:"N02", label:"Mamakara", sub:"False Ownership", group:"binding", x:300, y:70, guna:"Rajas + Tamas", role:"Switch A Twin: Claiming 'this belongs to me' (Atma-apahara over souls).", proof:"Yudhishthira wagering himself, his brothers, and Draupadi." },
+  { id:"N03", label:"Moha", sub:"Blind Clinging", group:"binding", x:480, y:70, guna:"Tamas", role:"Possessive clinging disguised as love; bends Dharma to keep 'mine' comfortable.", proof:"Dhritarashtra's blind attachment to Duryodhana; Drona clinging to Ashwatthama." },
+  { id:"N04", label:"Kama", sub:"Craving (Gate 1)", group:"binding", x:660, y:70, guna:"Rajas", role:"Gita 16.21 Gate 1: Clinging hardened into demand ('must go my way').", proof:"Duryodhana coveting Indraprastha after touring Mayasabha." },
+  { id:"N05", label:"Krodha", sub:"Anger (Gate 2)", group:"binding", x:830, y:165, guna:"Rajas", role:"Gita 16.21 Gate 2: Blocked attachment flashing into rage (Gita 2.62).", proof:"Dhritarashtra crushing Bhima's iron statue; Ashwatthama in Sauptika Parva." },
+  { id:"N06", label:"Lobha", sub:"Greed (Gate 3)", group:"binding", x:620, y:185, guna:"Rajas + Tamas", role:"Gita 16.21 Gate 3: Fulfilled Kama hoarding and demanding more.", proof:"Duryodhana refusing to concede even a needle-tip of land." },
+  { id:"N07", label:"Garvam / Mada", sub:"Pride", group:"binding", x:430, y:195, guna:"Rajas", role:"Intoxication with status, strength, or virtue; high-maintenance armor breeding hidden fear.", proof:"Duryodhana in Mayasabha; Bhima before meeting Hanuman." },
+  { id:"N08", label:"Matsarya / Asuya", sub:"Envy", group:"binding", x:640, y:290, guna:"Rajas + Tamas", role:"Venom triggered when another holds what Garvam wants.", proof:"Duryodhana seeing Pandava prosperity in Mayasabha, sparking the dice plot." },
+  { id:"N09", label:"Dambha", sub:"Performative Virtue", group:"binding", x:240, y:195, guna:"Rajas mimicking Sattva", role:"Faking Sattva or fighting Krodha with ego willpower intact.", proof:"Hollow court formalities in Hastinapura while Draupadi is dragged in." },
+  { id:"N10", label:"Bhayam", sub:"Existential Fear", group:"binding", x:430, y:305, guna:"Tamas + Rajas", role:"Dread of losing territory claimed by Mamakara (Dvitiyaad vai bhayam bhavati).", proof:"Duryodhana with 11 Akshauhinis anxiously counting warriors to Drona in Gita Ch. 1." },
+  { id:"N11", label:"Shoka", sub:"Grief / Collapse", group:"binding", x:620, y:385, guna:"Tamas", role:"Collapse when clung-to possessions, status, or kin slip away.", proof:"Dhritarashtra's crushing grief after losing all hundred sons." },
+  { id:"N12", label:"Sammoha / Buddhi-nasha", sub:"Terminal Ruin", group:"binding", x:820, y:350, guna:"Tamas (Vizhchi)", role:"Terminal breakdown of discernment and memory (Gita 2.63).", proof:"Ashwatthama firing the Brahmastra at unborn Parikshit." },
+  { id:"N13", label:"DHARMA", sub:"Bipolar Pivot Bridge", group:"pivot", x:140, y:330, guna:"Sattva (Ego vs Adiyen)", role:"Changes polarity by root switch: Ego-bound -> rigid vows & ruin; Anchored -> fearless Kainkarya.", proof:"Ego-bound: Bhishma's vow, Yudhishthira's dice; Anchored: Vidura, post-Gita Arjuna." },
+  { id:"N14", label:"Adiyen / Karpanya", sub:"Switch B Root", group:"liberating", x:120, y:525, guna:"Sattva -> Shuddha anchor", role:"Drops false ownership; returns every Atma to the 26th Tattva (Shriman Narayana).", proof:"Draupadi releasing her grip on her garment in the Sabha and calling Govinda." },
+  { id:"N15", label:"Anbu / Daya", sub:"Antidote to Moha", group:"liberating", x:275, y:565, guna:"Sattva in Truth", role:"Care anchored in the 26th Tattva; stands for true welfare even through hard boundaries.", proof:"Vidura confronting Dhritarashtra with unflinching truth and zero malice." },
+  { id:"N16", label:"Abhayam", sub:"Antidote to Bhayam", group:"liberating", x:425, y:525, guna:"Sattva (Gita 16.1 #1)", role:"Ranked #1 in Daivi Sampad; owning nothing leaves zero surface for fear to grab.", proof:"Arjuna choosing unarmed Krishna over Narayani Sena." },
+  { id:"N17", label:"Santosha & Tyaga", sub:"Antidote to Kama/Lobha", group:"liberating", x:575, y:565, guna:"Sattva (Satvika Tyaga)", role:"Relinquishes Kartritva, Mamakara, and Phala-sanga into Kainkarya.", proof:"Kunti and Vidura living free of throne-hunger." },
+  { id:"N18", label:"Kshama", sub:"Antidote to Krodha", group:"liberating", x:725, y:525, guna:"Sattva", role:"Absorbs provocation without firing back from wounded ego.", proof:"Mature Yudhishthira forgiving after exile once Ahangaram matures." },
+  { id:"N19", label:"Amanitvam / Arjavam", sub:"Antidote to Garvam", group:"liberating", x:325, y:450, guna:"Sattva", role:"Kills performative virtue; strength stays quiet under praise or insult.", proof:"Bhima bowing immediately after failing to lift Hanuman's tail." },
+  { id:"N20", label:"Mudita / Bhagavata-prema", sub:"Antidote to Matsarya", group:"liberating", x:775, y:585, guna:"Sattva (Charama Parva)", role:"Rejoices in another soul's excellence and serves Bhagavatas without rivalry.", proof:"Arjuna honoring Bhishma and Drona even while fighting them." }
+];
+
+const EDGES = [
+  { s:"N01", t:"N02", rel:"breeds", loops:["Loop1","Loop2"] },
+  { s:"N02", t:"N03", rel:"wraps as 'mine'", loops:["Loop1","Loop2"] },
+  { s:"N03", t:"N04", rel:"hardens into demand", loops:["Loop1","Loop2"] },
+  { s:"N04", t:"N05", rel:"when blocked", loops:["Loop1"] },
+  { s:"N05", t:"N12", rel:"destroys discernment", loops:["Loop1"] },
+  { s:"N04", t:"N06", rel:"when fulfilled", loops:["Loop2"] },
+  { s:"N06", t:"N07", rel:"inflates pride", loops:["Loop2"] },
+  { s:"N07", t:"N10", rel:"breeds fear of loss", loops:["Loop2"] },
+  { s:"N10", t:"N11", rel:"collapses on loss", loops:["Loop2"] },
+  { s:"N11", t:"N12", rel:"paralyzes Buddhi", loops:["Loop2"] },
+  { s:"N07", t:"N08", rel:"watching another excel", loops:["Loop3"] },
+  { s:"N08", t:"N04", rel:"feeds craving", loops:["Loop3"] },
+  { s:"N08", t:"N05", rel:"sparks venom", loops:["Loop3"] },
+  { s:"N07", t:"N09", rel:"craving moral applause", loops:["Loop3"] },
+  { s:"N09", t:"N13", rel:"hijacks into theater", loops:["Loop3"] },
+  { s:"N01", t:"N13", rel:"corrupts into rigid vow", loops:["Loop3"] },
+  { s:"N14", t:"N15", rel:"births unpossessive care", loops:["Loop4"] },
+  { s:"N14", t:"N13", rel:"anchors as Kainkarya", loops:["Loop4"] },
+  { s:"N15", t:"N13", rel:"infuses compassion", loops:["Loop4"] },
+  { s:"N14", t:"N01", rel:"antidote (cuts power)", loops:["Loop4"] },
+  { s:"N15", t:"N03", rel:"antidote", loops:["Loop4"] },
+  { s:"N16", t:"N10", rel:"antidote", loops:["Loop4"] },
+  { s:"N17", t:"N06", rel:"antidote", loops:["Loop4"] },
+  { s:"N18", t:"N05", rel:"antidote", loops:["Loop4"] },
+  { s:"N19", t:"N07", rel:"antidote", loops:["Loop4"] },
+  { s:"N20", t:"N08", rel:"antidote", loops:["Loop4"] }
+];
+
+const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+const svg = document.getElementById("graph");
+const NS = "http://www.w3.org/2000/svg";
+
+function el(tag, attrs = {}) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+
+const defs = el("defs");
+[["arrow-bind","#e05d5d"],["arrow-lib","#48b885"],["arrow-piv","#e2b144"]].forEach(([id, color]) => {
+  const m = el("marker", { id, viewBox:"0 0 10 10", refX:"9", refY:"5", markerWidth:"6", markerHeight:"6", orient:"auto-start-reverse" });
+  m.appendChild(el("path", { d:"M 0 1 L 10 5 L 0 9 z", fill:color }));
+  defs.appendChild(m);
+});
+svg.appendChild(defs);
+
+const edgeLayer = el("g");
+const nodeLayer = el("g");
+svg.appendChild(edgeLayer);
+svg.appendChild(nodeLayer);
+
+const edgeEls = EDGES.map((ed, idx) => {
+  const a = nodeMap[ed.s], b = nodeMap[ed.t];
+  const isLib = ed.loops.includes("Loop4");
+  const color = isLib ? "#48b885" : (ed.t === "N13" ? "#e2b144" : "#e05d5d");
+  const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 1;
+  const x1 = a.x + (dx/dist)*58, y1 = a.y + (dy/dist)*22;
+  const x2 = b.x - (dx/dist)*62, y2 = b.y - (dy/dist)*24;
+  const path = el("path", {
+    d: `M ${x1} ${y1} L ${x2} ${y2}`,
+    class: "edge",
+    stroke: color,
+    "stroke-dasharray": ed.rel.startsWith("antidote") ? "5 4" : "none",
+    "marker-end": `url(#${isLib ? "arrow-lib" : (ed.t === "N13" ? "arrow-piv" : "arrow-bind")})`,
+    "data-idx": idx
+  });
+  edgeLayer.appendChild(path);
+  return { ed, el: path };
+});
+
+const nodeEls = NODES.map(n => {
+  const g = el("g", { class: "node", transform: `translate(${n.x - 66}, ${n.y - 22})`, "data-id": n.id });
+  const fill = n.group === "binding" ? "#2b181b" : (n.group === "pivot" ? "#2b2414" : "#132820");
+  const stroke = n.group === "binding" ? "#e05d5d" : (n.group === "pivot" ? "#e2b144" : "#48b885");
+  g.appendChild(el("rect", { width: 132, height: 44, fill, stroke }));
+  const t1 = el("text", { x: 66, y: 18, "text-anchor": "middle" });
+  t1.textContent = n.label;
+  const t2 = el("text", { x: 66, y: 33, "text-anchor": "middle", class: "sub" });
+  t2.textContent = n.sub;
+  g.appendChild(t1);
+  g.appendChild(t2);
+  g.addEventListener("click", () => selectNode(n.id));
+  nodeLayer.appendChild(g);
+  return { n, el: g };
+});
+
+function selectNode(id) {
+  const n = nodeMap[id];
+  const incoming = EDGES.filter(e => e.t === id);
+  const outgoing = EDGES.filter(e => e.s === id);
+  const connected = new Set([id, ...incoming.map(e => e.s), ...outgoing.map(e => e.t)]);
+
+  nodeEls.forEach(x => x.el.classList.toggle("dimmed", !connected.has(x.n.id)));
+  edgeEls.forEach(x => {
+    const active = x.ed.s === id || x.ed.t === id;
+    x.el.classList.toggle("dimmed", !active);
+    x.el.classList.toggle("highlight", active);
+  });
+
+  const inspector = document.getElementById("inspector");
+  inspector.innerHTML = `
+    <span class="badge ${n.group}">${n.group.toUpperCase()}</span>
+    <h2 style="margin:6px 0 4px;font-size:1.2rem;">${n.label}</h2>
+    <div style="font-size:0.85rem;color:#8b9bb0;margin-bottom:10px;">${n.sub} &middot; Driver: <strong>${n.guna}</strong></div>
+    <div class="card"><h4>Mechanism</h4><p>${n.role}</p></div>
+    <div class="card"><h4>Mahabharata Case Study</h4><p>${n.proof}</p></div>
+    <div class="card"><h4>Incoming Triggers (${incoming.length})</h4>
+      ${incoming.length ? `<ul class="links">${incoming.map(e => `<li><strong>${nodeMap[e.s].label}</strong> &rarr; <em>${e.rel}</em></li>`).join("")}</ul>` : "<p style='color:#8b9bb0'>Root / Upstream source node</p>"}
+    </div>
+    <div class="card"><h4>Outgoing Consequences (${outgoing.length})</h4>
+      ${outgoing.length ? `<ul class="links">${outgoing.map(e => `<li><em>${e.rel}</em> &rarr; <strong>${nodeMap[e.t].label}</strong></li>`).join("")}</ul>` : "<p style='color:#8b9bb0'>Terminal sink node</p>"}
+    </div>
+  `;
+}
+
+document.querySelectorAll("#controls button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#controls button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const filter = btn.dataset.filter;
+    const loop = btn.dataset.loop;
+    if (filter) {
+      nodeEls.forEach(x => x.el.classList.toggle("dimmed", filter !== "all" && x.n.group !== filter));
+      edgeEls.forEach(x => {
+        const show = filter === "all" || (nodeMap[x.ed.s].group === filter && nodeMap[x.ed.t].group === filter);
+        x.el.classList.toggle("dimmed", !show);
+        x.el.classList.remove("highlight");
+      });
+    } else if (loop) {
+      const loopEdges = EDGES.filter(e => e.loops.includes(loop));
+      const loopNodes = new Set(loopEdges.flatMap(e => [e.s, e.t]));
+      nodeEls.forEach(x => x.el.classList.toggle("dimmed", !loopNodes.has(x.n.id)));
+      edgeEls.forEach(x => {
+        const active = x.ed.loops.includes(loop);
+        x.el.classList.toggle("dimmed", !active);
+        x.el.classList.toggle("highlight", active);
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>

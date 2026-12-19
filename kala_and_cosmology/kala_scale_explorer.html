@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kala Scale Explorer — Bhagavata Purana 3.11</title>
+<style>
+  :root {
+    --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e;
+    --gold:#e3b341; --blue:#58a6ff; --green:#3fb950;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 28px; background:var(--panel); border-bottom:1px solid var(--border); }
+  header h1 { margin:0; font-size:1.35rem; color:var(--gold); }
+  header p { margin:6px 0 0; color:var(--muted); font-size:0.9rem; }
+  .wrap { max-width:1120px; margin:24px auto; padding:0 20px; display:grid; gap:20px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:860px){ .grid-2 { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+  .card h2 { margin:0 0 12px; font-size:1.05rem; color:var(--blue); }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; border-radius:6px; border:1px solid var(--border); background:#0d1117; color:var(--text); font-size:0.95rem; margin-bottom:12px; }
+  .result-box { background:#0d1117; border:1px solid var(--gold); border-radius:8px; padding:14px; font-family:Consolas,monospace; font-size:1.05rem; color:var(--gold); word-break:break-all; }
+  .bar-row { display:grid; grid-template-columns:165px 1fr 195px; align-items:center; gap:12px; margin:8px 0; font-size:0.86rem; }
+  .bar-track { height:12px; background:#0d1117; border:1px solid var(--border); border-radius:99px; overflow:hidden; }
+  .bar-fill { height:100%; background:linear-gradient(90deg, var(--blue), var(--gold)); border-radius:99px; }
+  .addr-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; }
+  .stat { background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .stat .k { font-size:0.75rem; color:var(--muted); text-transform:uppercase; }
+  .stat .v { font-size:1rem; font-weight:600; margin-top:4px; color:var(--text); }
+  .verse { border-left:3px solid var(--gold); padding:10px 14px; background:#12171e; border-radius:0 8px 8px 0; font-style:italic; line-height:1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kala Scale Explorer &mdash; Bhagavata Purana Canto 3, Chapter 11</h1>
+  <p>From <strong>Paramanu-kala</strong> (~26.34 &micro;s) to Brahma's <strong>311.04-Trillion-Year Dviparardha</strong> &mdash; one eye-blink (<em>Nimesha</em>) of Shriman Narayana.</p>
+</header>
+
+<div class="wrap">
+  <div class="grid-2">
+    <div class="card">
+      <h2>Exact Kala Unit Converter</h2>
+      <label for="qty">Amount</label>
+      <input id="qty" type="number" step="any" value="1" />
+      <label for="fromUnit">From Unit</label>
+      <select id="fromUnit"></select>
+      <label for="toUnit">To Unit</label>
+      <select id="toUnit"></select>
+      <div class="result-box" id="convOut"></div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-top:10px;">
+        <strong>Epistemic Boundary (Rule 3):</strong> <em>Paramanu-kala</em> (~2.634&times;10<sup>&minus;5</sup> s, sunbeam dust-mote calibrated) is ~39 orders of magnitude larger than Planck time (5.39&times;10<sup>&minus;44</sup> s). Structural parallel yes; numerical equation no.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Current Cosmic Address (Bhagavata Purana 3.11.34&ndash;37)</h2>
+      <div class="addr-grid">
+        <div class="stat"><div class="k">Brahma Epoch</div><div class="v">2nd Parardha, Year 51</div></div>
+        <div class="stat"><div class="k">Current Day (Kalpa)</div><div class="v">Shveta-Varaha Kalpa</div></div>
+        <div class="stat"><div class="k">Manvantara</div><div class="v">7th &middot; Vaivasvata</div></div>
+        <div class="stat"><div class="k">Chaturyuga / Yuga</div><div class="v">28th &middot; Kali Yuga</div></div>
+        <div class="stat"><div class="k">Kalpa Elapsed (2026 CE)</div><div class="v">1,972,949,127 yrs (45.67%)</div></div>
+        <div class="stat"><div class="k">Kalpa Identity</div><div class="v">14&times;71 + 15&times;0.4 = 1,000 CY</div></div>
+      </div>
+      <div class="verse" style="margin-top:14px;">
+        <strong>Bhagavata Purana 3.11.38:</strong> "This entire span known as the Dviparardha (311.04 trillion human years) is spoken of as a mere blink of an eye (<em>nimesha</em>) for the Infinite, Beginningless Soul of the Universe&mdash;Shriman Narayana."
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Logarithmic Scale Ladder (26.6 Orders of Magnitude in Seconds)</h2>
+    <div id="ladder"></div>
+  </div>
+</div>
+
+<script>
+const DAY = 86400;
+const YR = 365.25 * DAY;
+const UNITS = [
+  ["paramanu", "Paramanu-kala (1/6 Trasarenu)", 4 / 151875, "26.34 µs"],
+  ["trasarenu", "Trasarenu (Sunbeam dust mote)", 8 / 50625, "158.02 µs"],
+  ["truti", "Truti (3 Trasarenus)", 8 / 16875, "474.07 µs"],
+  ["vedha", "Vedha (100 Trutis)", 32 / 675, "47.41 ms"],
+  ["lava", "Lava (3 Vedhas)", 32 / 225, "142.22 ms"],
+  ["nimesha", "Nimesha (Eye-blink)", 32 / 75, "0.427 s"],
+  ["kshana", "Kshana (3 Nimeshas)", 1.28, "1.28 s"],
+  ["kashtha", "Kashtha (5 Kshanas)", 6.4, "6.4 s"],
+  ["laghu", "Laghu (15 Kashthas)", 96, "1.6 min"],
+  ["nadika", "Nadika / Danda (Water-clock)", 1440, "24 min"],
+  ["muhurta", "Muhurta (2 Nadikas)", 2880, "48 min"],
+  ["solar_day", "Human Solar Day (60 Nadikas)", DAY, "24 hours"],
+  ["pitri_day", "Pitri Day (1 Lunar Month)", 30 * DAY, "30 days"],
+  ["human_year", "Human Year (1 Deva Day)", YR, "1 year"],
+  ["deva_year", "Deva Year (Divya Varsha)", 360 * YR, "360 years"],
+  ["kali_yuga", "Kali Yuga (1,200 Deva yrs)", 432000 * YR, "432,000 yrs"],
+  ["dvapara_yuga", "Dvapara Yuga (2,400 Deva yrs)", 864000 * YR, "864,000 yrs"],
+  ["treta_yuga", "Treta Yuga (3,600 Deva yrs)", 1296000 * YR, "1.296M yrs"],
+  ["krita_yuga", "Krita / Satya Yuga (4,800 Deva yrs)", 1728000 * YR, "1.728M yrs"],
+  ["chaturyuga", "Chaturyuga (4:3:2:1 Cycle)", 4320000 * YR, "4.32M yrs"],
+  ["manvantara", "Manvantara (71 Chaturyugas)", 306720000 * YR, "306.72M yrs"],
+  ["kalpa", "Kalpa (1 Day of Brahma = 1,000 CY)", 4320000000 * YR, "4.32B yrs"],
+  ["brahma_year", "1 Brahma Year (360 Ahoratras)", 3110400000000 * YR, "3.1104T yrs"],
+  ["parardha", "Parardha (50 Brahma Years)", 155520000000000 * YR, "155.52T yrs"],
+  ["dviparardha", "Dviparardha (100 Brahma Years)", 311040000000000 * YR, "311.04T yrs"]
+];
+
+const fSel = document.getElementById("fromUnit");
+const tSel = document.getElementById("toUnit");
+UNITS.forEach(([k, label]) => {
+  fSel.add(new Option(label, k));
+  tSel.add(new Option(label, k));
+});
+fSel.value = "kalpa";
+tSel.value = "chaturyuga";
+
+const map = Object.fromEntries(UNITS.map(u => [u[0], u]));
+function updateConv() {
+  const q = parseFloat(document.getElementById("qty").value) || 0;
+  const val = q * map[fSel.value][2] / map[tSel.value][2];
+  const fmt = (Math.abs(val) >= 1e9 || (Math.abs(val) > 0 && Math.abs(val) < 1e-4))
+    ? val.toExponential(6)
+    : val.toLocaleString(undefined, { maximumFractionDigits: 6 });
+  document.getElementById("convOut").textContent = `${q} ${map[fSel.value][1]} = ${fmt} ${map[tSel.value][1]}`;
+}
+["qty","fromUnit","toUnit"].forEach(id => document.getElementById(id).addEventListener("input", updateConv));
+updateConv();
+
+const minLog = Math.log10(UNITS[0][2]);
+const maxLog = Math.log10(UNITS[UNITS.length - 1][2]);
+const ladder = document.getElementById("ladder");
+UNITS.forEach(([, label, sec, pretty]) => {
+  const pct = Math.max(2, ((Math.log10(sec) - minLog) / (maxLog - minLog)) * 100);
+  const row = document.createElement("div");
+  row.className = "bar-row";
+  row.innerHTML = `<div><strong>${label.split(" (")[0]}</strong></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+    <div style="text-align:right;font-family:Consolas,monospace;color:#8b949e;">${pretty} (${sec.toExponential(2)} s)</div>`;
+  ladder.appendChild(row);
+});
+</script>
+</body>
+</html>
