@@ -1,12 +1,15 @@
 import hashlib
+import json
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
 from shriman_narayanas_play_book.build_unabridged_book import (
+    DEFAULT_OUT_DIR,
     DEFAULT_SOURCE,
     build_book,
+    verify_build_manifest,
 )
 
 FORBIDDEN_ARTIFACTS = (
@@ -74,6 +77,39 @@ class TestUnabridgedBookCompiler(unittest.TestCase):
             with zipfile.ZipFile(e1, "r") as zf:
                 for info in zf.infolist():
                     self.assertEqual(info.date_time, (2026, 1, 1, 0, 0, 0))
+
+    def test_verify_build_manifest_passes_and_detects_tamper(self) -> None:
+        checked_in = verify_build_manifest(DEFAULT_OUT_DIR)
+        self.assertTrue(checked_in["ok"], checked_in)
+        self.assertEqual(checked_in["outputs_checked"], 3)
+
+        with tempfile.TemporaryDirectory() as tmp_out:
+            out_dir = Path(tmp_out)
+            manifest = build_book(DEFAULT_SOURCE, out_dir, built_utc="2026-12-21T00:00:00Z")
+            ok_rep = verify_build_manifest(out_dir, check_source=True)
+            self.assertTrue(ok_rep["ok"], ok_rep)
+
+            md_path = out_dir / manifest["outputs"]["markdown"]["path"]
+            md_path.write_bytes(md_path.read_bytes() + b"!")
+            bad_rep = verify_build_manifest(out_dir)
+            self.assertFalse(bad_rep["ok"])
+            self.assertTrue(any("SHA256_MISMATCH:markdown" in e for e in bad_rep["errors"]), bad_rep)
+            self.assertTrue(any("BYTE_MISMATCH:markdown" in e for e in bad_rep["errors"]), bad_rep)
+
+            md_path.unlink()
+            miss_rep = verify_build_manifest(out_dir)
+            self.assertFalse(miss_rep["ok"])
+            self.assertTrue(any("MISSING_OUTPUT:markdown" in e for e in miss_rep["errors"]), miss_rep)
+
+            # Malformed bytes types (bool / str / negative) return ok=False without raising
+            m_path = out_dir / "book_build_manifest.json"
+            for bad_bytes in (True, "not-an-int", -1):
+                corrupt = json.loads(m_path.read_text(encoding="utf-8"))
+                corrupt["outputs"]["markdown"]["bytes"] = bad_bytes
+                m_path.write_text(json.dumps(corrupt), encoding="utf-8")
+                mal_rep = verify_build_manifest(out_dir)
+                self.assertFalse(mal_rep["ok"])
+                self.assertTrue(any("MALFORMED_OUTPUT_ENTRY:markdown" in e for e in mal_rep["errors"]), mal_rep)
 
 
 if __name__ == "__main__":

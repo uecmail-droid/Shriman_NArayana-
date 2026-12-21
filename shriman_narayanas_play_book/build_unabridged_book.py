@@ -756,11 +756,102 @@ def build_book(
     return manifest
 
 
+def verify_build_manifest(
+    out_dir: Path = DEFAULT_OUT_DIR,
+    *,
+    check_source: bool = False,
+) -> Dict[str, Any]:
+    """Verify SHA-256 digests and exact byte sizes recorded in `book_build_manifest.json`."""
+    manifest_path = out_dir / "book_build_manifest.json"
+    if not manifest_path.is_file():
+        return {"ok": False, "manifest_path": str(manifest_path), "errors": ["MISSING_MANIFEST"]}
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {"ok": False, "manifest_path": str(manifest_path), "errors": [f"INVALID_MANIFEST_JSON:{exc}"]}
+
+    errors: List[str] = []
+    outputs = manifest.get("outputs")
+    checked = 0
+    if not isinstance(outputs, dict) or not outputs:
+        errors.append("MISSING_OUTPUTS_SECTION")
+    else:
+        for label, entry in outputs.items():
+            if (
+                not isinstance(entry, dict)
+                or "path" not in entry
+                or "sha256" not in entry
+                or "bytes" not in entry
+                or not isinstance(entry["path"], str)
+                or not isinstance(entry["sha256"], str)
+                or isinstance(entry["bytes"], bool)
+                or not isinstance(entry["bytes"], int)
+                or entry["bytes"] < 0
+            ):
+                errors.append(f"MALFORMED_OUTPUT_ENTRY:{label}")
+                continue
+            rel_name = entry["path"]
+            target = (out_dir / rel_name).resolve(strict=False)
+            try:
+                target.relative_to(out_dir.resolve(strict=False))
+            except ValueError:
+                errors.append(f"PATH_ESCAPE:{label}:{rel_name}")
+                continue
+            if not target.is_file():
+                errors.append(f"MISSING_OUTPUT:{label}:{rel_name}")
+                continue
+            checked += 1
+            actual_bytes = target.stat().st_size
+            expected_bytes = entry["bytes"]
+            if actual_bytes != expected_bytes:
+                errors.append(f"BYTE_MISMATCH:{label}:got={actual_bytes}:exp={expected_bytes}")
+            actual_sha = _sha256_file(target).lower()
+            expected_sha = entry["sha256"].lower()
+            if actual_sha != expected_sha:
+                errors.append(f"SHA256_MISMATCH:{label}")
+
+    if check_source:
+        src_raw = manifest.get("source_path")
+        exp_src_sha = str(manifest.get("source_sha256") or "").lower()
+        if not src_raw or not exp_src_sha:
+            errors.append("MISSING_SOURCE_METADATA")
+        else:
+            src_path = Path(str(src_raw))
+            if not src_path.is_file():
+                errors.append(f"MISSING_SOURCE:{src_path}")
+            else:
+                act_src_sha = _sha256_file(src_path).lower()
+                if act_src_sha != exp_src_sha:
+                    errors.append("SHA256_MISMATCH:source")
+
+    return {
+        "ok": len(errors) == 0,
+        "manifest_path": str(manifest_path),
+        "outputs_checked": checked,
+        "source_checked": check_source,
+        "errors": errors,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build Shriman Narayana's Play Unabridged Book (MD/HTML/EPUB3)")
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="Path to Independent_RD_Audit.md")
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR, help="Output directory")
+    parser.add_argument(
+        "--verify-manifest",
+        action="store_true",
+        help="Verify SHA-256 and byte sizes in book_build_manifest.json without rebuilding",
+    )
+    parser.add_argument(
+        "--verify-source",
+        action="store_true",
+        help="Also verify source_sha256 when running --verify-manifest",
+    )
     args = parser.parse_args()
+    if args.verify_manifest:
+        report = verify_build_manifest(args.out_dir, check_source=args.verify_source)
+        print(json.dumps(report, indent=2))
+        raise SystemExit(0 if report["ok"] else 1)
     manifest = build_book(args.source, args.out_dir)
     print(json.dumps(manifest, indent=2))
 
