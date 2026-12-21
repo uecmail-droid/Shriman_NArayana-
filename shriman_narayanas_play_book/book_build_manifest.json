@@ -1,6 +1,6 @@
 {
   "book_title": "Shriman Narayana's Play \u2014 Unabridged 129-Turn Master Edition",
-  "built_utc": "2026-12-14T05:14:45Z",
+  "built_utc": "2026-12-20T04:10:32Z",
   "source_path": "C:\\Users\\yuvan\\.gemini\\antigravity\\scratch\\exports\\Independent_RD_Audit.md",
   "source_sha256": "faabdfa0c51c9232cdb96d010ee3cacc1dbefa028242276474765a6c3143b9f0",
   "turns_parsed": 129,
@@ -21,17 +21,17 @@
     "markdown": {
       "path": "Shriman_Narayanas_Play_Unabridged_Edition.md",
       "bytes": 524096,
-      "sha256": "c949d6f22d952a02dca8e62c8dedbb1515d1d75610b5236a72ccc734adb06c36"
+      "sha256": "880a8fbc0697424bc4dc33863a0eca510e7ea87da74ee1986820f6e4a5a9af67"
     },
     "html": {
       "path": "Shriman_Narayanas_Play_Unabridged_Edition.html",
       "bytes": 654561,
-      "sha256": "a6c75472a12ed4ed37eca1aa5b29246f0c429ed7c3421999c01391ee6168925b"
+      "sha256": "81eac17842c77f2dc253fdb4fa4c65333721e4376de5b34db1262e66da52e71d"
     },
     "epub": {
       "path": "Shriman_Narayanas_Play_Unabridged_Edition.epub",
-      "bytes": 214774,
-      "sha256": "9ccecd82ddb48881edad74d1d061c4c3d43357ee59867a2222dcd08615f98fb0"
+      "bytes": 214772,
+      "sha256": "ba2b790207d15231b1d97d2515f5bcdef369f1dd443b3bf899ce2437df8a880b"
     }
   }
 }
