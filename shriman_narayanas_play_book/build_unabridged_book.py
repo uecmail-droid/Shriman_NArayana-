@@ -22,7 +22,7 @@ import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_SOURCE = Path(r"C:\Users\yuvan\.gemini\antigravity\scratch\exports\Independent_RD_Audit.md")
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent
@@ -691,45 +691,55 @@ def build_epub_book(turns: List[TurnPair], epub_path: Path, built_utc: str) -> N
         "</container>\n"
     )
 
+    def _write_deterministic(zf: zipfile.ZipFile, name: str, data: str, compress_type: int) -> None:
+        info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        info.compress_type = compress_type
+        info.external_attr = 0o644 << 16
+        zf.writestr(info, data.encode("utf-8"))
+
     with zipfile.ZipFile(epub_path, "w") as zf:
-        # EPUB3 spec mandates uncompressed mimetype as first zip entry
-        zf.writestr("mimetype", "application/epub+zip", compress_type=zipfile.ZIP_STORED)
-        zf.writestr("META-INF/container.xml", container_xml, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/content.opf", content_opf, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/nav.xhtml", nav_xhtml, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/toc.ncx", toc_ncx, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/styles.css", css, compress_type=zipfile.ZIP_DEFLATED)
+        # EPUB3 spec mandates uncompressed mimetype as first zip entry; fixed ZipInfo timestamps keep output reproducible.
+        _write_deterministic(zf, "mimetype", "application/epub+zip", zipfile.ZIP_STORED)
+        _write_deterministic(zf, "META-INF/container.xml", container_xml, zipfile.ZIP_DEFLATED)
+        _write_deterministic(zf, "OEBPS/content.opf", content_opf, zipfile.ZIP_DEFLATED)
+        _write_deterministic(zf, "OEBPS/nav.xhtml", nav_xhtml, zipfile.ZIP_DEFLATED)
+        _write_deterministic(zf, "OEBPS/toc.ncx", toc_ncx, zipfile.ZIP_DEFLATED)
+        _write_deterministic(zf, "OEBPS/styles.css", css, zipfile.ZIP_DEFLATED)
         for fn, _, content in chapters:
-            zf.writestr(f"OEBPS/{fn}", content, compress_type=zipfile.ZIP_DEFLATED)
+            _write_deterministic(zf, f"OEBPS/{fn}", content, zipfile.ZIP_DEFLATED)
 
 
 def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_book(source: Path = DEFAULT_SOURCE, out_dir: Path = DEFAULT_OUT_DIR) -> Dict[str, Any]:
+def build_book(
+    source: Path = DEFAULT_SOURCE,
+    out_dir: Path = DEFAULT_OUT_DIR,
+    built_utc: Optional[str] = None,
+) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     raw = source.read_text(encoding="utf-8")
     cleaned, repairs = clean_export_artifacts(raw)
     turns = parse_turns(cleaned)
-    built_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    stamp = built_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     md_path = out_dir / "Shriman_Narayanas_Play_Unabridged_Edition.md"
     html_path = out_dir / "Shriman_Narayanas_Play_Unabridged_Edition.html"
     epub_path = out_dir / "Shriman_Narayanas_Play_Unabridged_Edition.epub"
     manifest_path = out_dir / "book_build_manifest.json"
 
-    md_content = build_markdown_book(turns, built_utc)
+    md_content = build_markdown_book(turns, stamp)
     md_path.write_text(md_content, encoding="utf-8")
 
-    html_content = build_html_book(turns, built_utc)
+    html_content = build_html_book(turns, stamp)
     html_path.write_text(html_content, encoding="utf-8")
 
-    build_epub_book(turns, epub_path, built_utc)
+    build_epub_book(turns, epub_path, stamp)
 
     manifest = {
         "book_title": "Shriman Narayana's Play — Unabridged 129-Turn Master Edition",
-        "built_utc": built_utc,
+        "built_utc": stamp,
         "source_path": str(source),
         "source_sha256": _sha256_file(source),
         "turns_parsed": len(turns),
