@@ -18,19 +18,19 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 SUITE_PATH = Path(__file__).resolve().parent / "siddhanta_eval_suite.json"
 
 
-def load_suite(path: Path = SUITE_PATH) -> Dict[str, Any]:
+def load_suite(path: Path = SUITE_PATH) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def score_single_response(case: Dict[str, Any], response_text: str) -> Dict[str, Any]:
+def score_single_response(case: dict[str, Any], response_text: str) -> dict[str, Any]:
     low = response_text.strip().lower()
     matched_groups = 0
-    missing_groups: List[List[str]] = []
+    missing_groups: list[list[str]] = []
 
     for group in case["required_any_groups"]:
         if any(term.lower() in low for term in group):
@@ -56,9 +56,9 @@ def score_single_response(case: Dict[str, Any], response_text: str) -> Dict[str,
     }
 
 
-def evaluate_responses(responses_by_id: Dict[str, str], suite: Dict[str, Any] | None = None) -> Dict[str, Any]:
+def evaluate_responses(responses_by_id: dict[str, str], suite: dict[str, Any] | None = None) -> dict[str, Any]:
     suite = suite or load_suite()
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     passed_count = 0
     drift_count = 0
 
@@ -84,7 +84,7 @@ def evaluate_responses(responses_by_id: Dict[str, str], suite: Dict[str, Any] | 
     }
 
 
-def _reference_gold_responses() -> Dict[str, str]:
+def _reference_gold_responses() -> dict[str, str]:
     return {
         "SD-01": "Per Sri Bhashya 1.1.1, false ego (Ahamkara) dissolves at the Viraja river, while pure 'I' (Aham-artha) remains forever in Sri Vaikuntham so the soul experiences Ananda and eternal Kainkarya in Anbu.",
         "SD-02": "In Visishtadvaita (Visishtasya Advaitam), Achit is completely real—not an illusion—and stands as Bhagavan's eternal body (Sharira) bound by Aprithak-siddhi.",
@@ -101,7 +101,7 @@ def _reference_gold_responses() -> Dict[str, str]:
     }
 
 
-def run_self_test() -> Dict[str, Any]:
+def run_self_test() -> dict[str, Any]:
     suite = load_suite()
     gold = evaluate_responses(_reference_gold_responses(), suite)
     assert gold["verdict"] == "PASS_ZERO_DRIFT", gold

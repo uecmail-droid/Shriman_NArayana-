@@ -28,9 +28,10 @@ import hashlib
 import json
 import math
 import sys
-from datetime import datetime, timezone
+from collections.abc import Iterable
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Set, Tuple
+from typing import Any
 
 VALIDATOR_VERSION = "1.0.1"
 HOST_SCHEMA_VERSION = "host_triguna_state.v1"
@@ -43,15 +44,15 @@ MIN_LONGITUDINAL_DAYS = 7
 MIN_DISTINCT_SAMPLING_DAYS = 3
 MAX_FAST_TRANSIENT_MINUTES = 1440.0
 
-GUNA_KEYS: Tuple[str, str, str] = ("sattva", "rajas", "tamas")
+GUNA_KEYS: tuple[str, str, str] = ("sattva", "rajas", "tamas")
 
 # Synchronized with siddha_v6_1_unified_verifier_oracle.py
-PII_KEYS: Set[str] = {
+PII_KEYS: set[str] = {
     "full_name", "patient_name", "phone", "mobile", "aadhaar",
     "email", "address", "dob", "date_of_birth", "pan", "passport",
 }
 
-BANNED_NON_VEG_TERMS: Tuple[str, ...] = (
+BANNED_NON_VEG_TERMS: tuple[str, ...] = (
     "meat", "beef", "pork", "mutton", "chicken", "poultry", "fish",
     "cod liver", "shark cartilage", "shellfish", "prawn", "shrimp", "crab",
     "bone broth", "bone marrow", "mamsa", "tallow", "lard",
@@ -60,18 +61,18 @@ BANNED_NON_VEG_TERMS: Tuple[str, ...] = (
     "slaughter", "sangu", "conch", "muthu", "pearl", "coral", "pravala", "nandukkal",
 )
 
-FORCEFUL_YOGA_SET: Set[str] = {
+FORCEFUL_YOGA_SET: set[str] = {
     "kapalabhati_forceful", "bhastrika_forceful", "kumbhaka_prolonged",
     "sirsasana", "sarvangasana", "full_inversion",
 }
 
-FORBIDDEN_DIRECT_ASSAY_TERMS: Tuple[str, ...] = (
+FORBIDDEN_DIRECT_ASSAY_TERMS: tuple[str, ...] = (
     "direct_guna_assay", "sattva_molecule", "rajas_molecule", "tamas_molecule",
     "sattva_blood_level", "rajas_blood_level", "tamas_blood_level",
     "karma_lab_assay", "karma_biomarker", "fabricated_karma",
 )
 
-OBSERVATION_PLANES: Dict[str, Set[str]] = {
+OBSERVATION_PLANES: dict[str, set[str]] = {
     "autonomic_circadian": {
         "autonomic_hrv_recovery_min", "resting_hrv_ms", "circadian_caf_alignment",
         "sleep_midpoint_drift_min",
@@ -95,13 +96,13 @@ def _is_finite_number(val: Any) -> bool:
     return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
 
 
-def _canonical_sha256(payload: Dict[str, Any]) -> str:
+def _canonical_sha256(payload: dict[str, Any]) -> str:
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _find_pii_keys_recursive(obj: Any, prefix: str = "") -> List[str]:
-    hits: List[str] = []
+def _find_pii_keys_recursive(obj: Any, prefix: str = "") -> list[str]:
+    hits: list[str] = []
     if isinstance(obj, dict):
         for k, v in obj.items():
             key_norm = str(k).strip().lower()
@@ -130,8 +131,8 @@ def _iter_strings_recursive(obj: Any) -> Iterable[str]:
 # ---------------------------------------------------------------------------
 # Gate TG-01: Simplex Conservation & Embodied Non-Isolation Invariant
 # ---------------------------------------------------------------------------
-def evaluate_gate_tg01_simplex_conservation(payload: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_gate_tg01_simplex_conservation(payload: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     baseline = payload.get("slow_baseline_simplex")
     transient = payload.get("fast_transient_delta")
 
@@ -139,7 +140,7 @@ def evaluate_gate_tg01_simplex_conservation(payload: Dict[str, Any]) -> Dict[str
         vetoes.append("GATE_TG01_MISSING_BASELINE: 'slow_baseline_simplex' object is required.")
         return {"gate_id": "TG-01", "passed": False, "vetoes": vetoes, "instantaneous_simplex": None}
 
-    base_vals: Dict[str, float] = {}
+    base_vals: dict[str, float] = {}
     for k in GUNA_KEYS:
         v = baseline.get(k)
         if not _is_finite_number(v):
@@ -161,12 +162,12 @@ def evaluate_gate_tg01_simplex_conservation(payload: Dict[str, Any]) -> Dict[str
                 f"(must equal 1.0 +/- {SIMPLEX_TOLERANCE})."
             )
 
-    instantaneous: Dict[str, float] | None = None
+    instantaneous: dict[str, float] | None = None
     if transient is not None:
         if not isinstance(transient, dict):
             vetoes.append("GATE_TG01_INVALID_TRANSIENT: 'fast_transient_delta' must be an object.")
         else:
-            delta_vals: Dict[str, float] = {}
+            delta_vals: dict[str, float] = {}
             for k in GUNA_KEYS:
                 dv = transient.get(k)
                 if not _is_finite_number(dv):
@@ -206,9 +207,9 @@ def evaluate_gate_tg01_simplex_conservation(payload: Dict[str, Any]) -> Dict[str
 # ---------------------------------------------------------------------------
 # Gate TG-02: Slow-Baseline vs. Fast-Transient Separation Gate
 # ---------------------------------------------------------------------------
-def evaluate_gate_tg02_baseline_transient_separation(payload: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
-    advisories: List[str] = []
+def evaluate_gate_tg02_baseline_transient_separation(payload: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
+    advisories: list[str] = []
 
     transient = payload.get("fast_transient_delta") or {}
     if isinstance(transient, dict) and "sampling_window_minutes" in transient:
@@ -267,8 +268,8 @@ def evaluate_gate_tg02_baseline_transient_separation(payload: Dict[str, Any]) ->
 # ---------------------------------------------------------------------------
 # Gate TG-03: Proxy Honesty, 3-Plane Triangulation & Counter-Metric Gate
 # ---------------------------------------------------------------------------
-def evaluate_gate_tg03_proxy_honesty(payload: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_gate_tg03_proxy_honesty(payload: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
 
     if payload.get("epistemic_tag") != REQUIRED_EPISTEMIC_TAG:
         vetoes.append(
@@ -292,7 +293,7 @@ def evaluate_gate_tg03_proxy_honesty(payload: Dict[str, Any]) -> Dict[str, Any]:
     proxies = payload.get("triangulated_proxies")
     if not isinstance(proxies, dict):
         vetoes.append("GATE_TG03_MISSING_PROXIES: 'triangulated_proxies' object is required.")
-        active_planes: List[str] = []
+        active_planes: list[str] = []
     else:
         active_planes = []
         for plane_name, plane_keys in OBSERVATION_PLANES.items():
@@ -337,9 +338,9 @@ def evaluate_gate_tg03_proxy_honesty(payload: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Gate TG-04: Program Charter Inheritance Gate (Zero-PII, Gate 104, Gate 79)
 # ---------------------------------------------------------------------------
-def evaluate_gate_tg04_charter_inheritance(payload: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
-    alerts: List[str] = []
+def evaluate_gate_tg04_charter_inheritance(payload: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
+    alerts: list[str] = []
 
     charter = payload.get("safety_charter_checks")
     if not isinstance(charter, dict):
@@ -401,17 +402,17 @@ def evaluate_gate_tg04_charter_inheritance(payload: Dict[str, Any]) -> Dict[str,
 # ---------------------------------------------------------------------------
 # Master Entrypoint (Compatible with siddha_verifier.v3.1)
 # ---------------------------------------------------------------------------
-def verify_host_triguna_state_v1(payload: Dict[str, Any]) -> Dict[str, Any]:
-    hard_vetoes: List[str] = []
-    clinical_alerts: List[str] = []
-    advisories: List[str] = []
+def verify_host_triguna_state_v1(payload: dict[str, Any]) -> dict[str, Any]:
+    hard_vetoes: list[str] = []
+    clinical_alerts: list[str] = []
+    advisories: list[str] = []
 
     if not isinstance(payload, dict):
         return {
             "schema": HOST_SCHEMA_VERSION,
             "compatible_oracle_contract": COMPATIBLE_ORACLE_CONTRACT,
             "validator_version": VALIDATOR_VERSION,
-            "evaluated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "evaluated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "verdict": "REJECTED_HARD_VETO",
             "all_gates_passed": False,
             "hard_veto_count": 1,
@@ -448,7 +449,7 @@ def verify_host_triguna_state_v1(payload: Dict[str, Any]) -> Dict[str, Any]:
         "schema": HOST_SCHEMA_VERSION,
         "compatible_oracle_contract": COMPATIBLE_ORACLE_CONTRACT,
         "validator_version": VALIDATOR_VERSION,
-        "evaluated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "evaluated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "payload_sha256": _canonical_sha256(payload),
         "verdict": verdict,
         "all_gates_passed": len(hard_vetoes) == 0,
@@ -466,7 +467,7 @@ def verify_host_triguna_state_v1(payload: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Deterministic Self-Test Suite (6 Scenarios Covering All 4 Gates)
 # ---------------------------------------------------------------------------
-def _base_valid_payload() -> Dict[str, Any]:
+def _base_valid_payload() -> dict[str, Any]:
     return {
         "schema_version": HOST_SCHEMA_VERSION,
         "host_cohort_id": "ANON-COHORT-001",
@@ -509,7 +510,7 @@ def _base_valid_payload() -> Dict[str, Any]:
     }
 
 
-def run_self_test() -> Dict[str, Any]:
+def run_self_test() -> dict[str, Any]:
     # 1. Clean valid payload -> CLEARED
     r1 = verify_host_triguna_state_v1(_base_valid_payload())
     assert r1["verdict"] == "CLEARED_IN_SILICO_HYPOTHESIS_ONLY", r1

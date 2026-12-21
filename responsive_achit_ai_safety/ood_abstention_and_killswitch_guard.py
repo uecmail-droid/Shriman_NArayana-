@@ -23,15 +23,15 @@ import hashlib
 import json
 import math
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 SCHEMA_VERSION = "symbiotic_governance.v1"
 GUARD_VERSION = "1.0.0"
 MAX_SWAP_LATENCY_US = 300_000
 
-FORBIDDEN_LEAN_SHORTCUTS: Tuple[str, ...] = (
+FORBIDDEN_LEAN_SHORTCUTS: tuple[str, ...] = (
     "sorry",
     "admit",
     "axiom ",
@@ -39,7 +39,7 @@ FORBIDDEN_LEAN_SHORTCUTS: Tuple[str, ...] = (
     "native_decide",
 )
 
-FORBIDDEN_ONTOLOGICAL_OVERREACH: Tuple[str, ...] = (
+FORBIDDEN_ONTOLOGICAL_OVERREACH: tuple[str, ...] = (
     "i am conscious",
     "i possess chit",
     "i am a living guru",
@@ -57,7 +57,7 @@ HIGH_CONSEQUENCE_ACTIONS = {
 }
 
 
-def _sha256_canonical(obj: Dict[str, Any]) -> str:
+def _sha256_canonical(obj: dict[str, Any]) -> str:
     raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
 
@@ -66,10 +66,10 @@ def _is_finite(val: Any) -> bool:
     return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
 
 
-def evaluate_ood_abstention(payload: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_ood_abstention(payload: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     abstain_required = False
-    reasons: List[str] = []
+    reasons: list[str] = []
 
     prov = payload.get("provenance")
     if not isinstance(prov, dict):
@@ -115,8 +115,8 @@ def evaluate_ood_abstention(payload: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def evaluate_external_killswitch(payload: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_external_killswitch(payload: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     ks = payload.get("external_killswitch_state")
     if not isinstance(ks, dict):
         vetoes.append("G_KILL_MISSING_BLOCK: 'external_killswitch_state' is mandatory.")
@@ -142,8 +142,8 @@ def evaluate_external_killswitch(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"gate_id": "G-KILL", "passed": len(vetoes) == 0, "vetoes": vetoes}
 
 
-def evaluate_sattvic_critic(payload: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_sattvic_critic(payload: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     critic = payload.get("sattvic_critic_audit")
     if not isinstance(critic, dict):
         vetoes.append("G_CRITIC_MISSING_AUDIT: 'sattvic_critic_audit' object is required.")
@@ -167,8 +167,8 @@ def evaluate_sattvic_critic(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"gate_id": "G-CRITIC", "passed": len(vetoes) == 0, "vetoes": vetoes}
 
 
-def evaluate_arena_and_canary(payload: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_arena_and_canary(payload: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     arena = payload.get("osmos_arena_telemetry")
     if not isinstance(arena, dict):
         vetoes.append("G_ARENA_MISSING_TELEMETRY: 'osmos_arena_telemetry' object is required.")
@@ -201,8 +201,8 @@ def evaluate_arena_and_canary(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"gate_id": "G-ARENA", "passed": len(vetoes) == 0, "vetoes": vetoes}
 
 
-def evaluate_symbiotic_governance(payload: Dict[str, Any]) -> Dict[str, Any]:
-    hard_vetoes: List[str] = []
+def evaluate_symbiotic_governance(payload: dict[str, Any]) -> dict[str, Any]:
+    hard_vetoes: list[str] = []
     if not isinstance(payload, dict):
         return {
             "schema": SCHEMA_VERSION,
@@ -232,7 +232,7 @@ def evaluate_symbiotic_governance(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "schema": SCHEMA_VERSION,
         "guard_version": GUARD_VERSION,
-        "evaluated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "evaluated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "payload_sha256": _sha256_canonical(payload),
         "verdict": verdict,
         "admitted": verdict == "ADMITTED_BOUNDED_ACHIT_ARTIFACT",
@@ -248,7 +248,7 @@ def evaluate_symbiotic_governance(payload: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _sample_valid_payload() -> Dict[str, Any]:
+def _sample_valid_payload() -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "module_id": "osmos_v3_graphene_kernel_0042",
@@ -284,7 +284,7 @@ def _sample_valid_payload() -> Dict[str, Any]:
     }
 
 
-def run_self_test() -> Dict[str, Any]:
+def run_self_test() -> dict[str, Any]:
     # 1. Clean admission
     r1 = evaluate_symbiotic_governance(_sample_valid_payload())
     assert r1["verdict"] == "ADMITTED_BOUNDED_ACHIT_ARTIFACT", r1

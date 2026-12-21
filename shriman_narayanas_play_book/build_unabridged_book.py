@@ -20,14 +20,14 @@ import json
 import re
 import zipfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 DEFAULT_SOURCE = Path(r"C:\Users\yuvan\.gemini\antigravity\scratch\exports\Independent_RD_Audit.md")
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent
 
-ACTS: List[Tuple[int, str, str, int, int]] = [
+ACTS: list[tuple[int, str, str, int, int]] = [
     (1, "Act I", "Independent R&D Audit & Honest Proxy Design", 1, 3),
     (2, "Act II", "Truth, Anbu, the Braided Trigunas & Siddha Computational Integration", 4, 25),
     (3, "Act III", "Shri Vaishnava Foundations, 26 Tattvas, Responsive Achit & Symbiotic v6.0 Safety", 26, 41),
@@ -39,7 +39,7 @@ ACTS: List[Tuple[int, str, str, int, int]] = [
     (9, "Act IX", "Bhagavata Kainkarya, Lost Upanishads, Name Non-Dilution & Bhagavata Purana 3.11 Kala", 115, 129),
 ]
 
-GLOSSARY: List[Tuple[str, str, str]] = [
+GLOSSARY: list[tuple[str, str, str]] = [
     ("Shriman Narayana", "Asadharana Nama (26th Tattva)", "The sole exclusive proper name of the Supreme: Shriman (eternally united with Shri) + Narayana (Tatpurusha: resting place of all; Bahuvrihi: Antaryamin dwelling in all)."),
     ("Shri / Thaayar", "Purushakara & Anapayini", "Inseparable Mother of the cosmos; maternal Karunai and Vatsalya softening the soul's fear and bending Bhagavan's sovereign justice into mercy."),
     ("Visishtasya Advaitam", "Qualified Non-Dualism", "Absolute Oneness of Brahman eternally qualified by real Chit and real Achit as His body (Sharira–Shariri Bhava)."),
@@ -76,8 +76,8 @@ class TurnPair:
     response: str
 
 
-def clean_export_artifacts(raw_text: str) -> Tuple[str, Dict[str, int]]:
-    repairs: Dict[str, int] = {}
+def clean_export_artifacts(raw_text: str) -> tuple[str, dict[str, int]]:
+    repairs: dict[str, int] = {}
     text = raw_text.replace("\r\n", "\n")
 
     # 1. Fix unset + text?code_stdout block (L2128-2131)
@@ -237,12 +237,12 @@ def clean_export_artifacts(raw_text: str) -> Tuple[str, Dict[str, int]]:
     return text, repairs
 
 
-def parse_turns(cleaned_text: str) -> List[TurnPair]:
+def parse_turns(cleaned_text: str) -> list[TurnPair]:
     pattern = re.compile(
         r"^## Prompt #(\d+) \(You\)\n(.*?)\n---\n\n## Response #\1 \(Gemini\)\n(.*?)(?=\n---\n\n## Prompt #\d+ \(You\)|\n---\s*$|\Z)",
         re.MULTILINE | re.DOTALL,
     )
-    turns: List[TurnPair] = []
+    turns: list[TurnPair] = []
     for m in pattern.finditer(cleaned_text):
         turns.append(
             TurnPair(
@@ -280,7 +280,7 @@ def md_inline_to_html(s: str) -> str:
 
 def md_block_to_html(md: str) -> str:
     lines = md.split("\n")
-    out: List[str] = []
+    out: list[str] = []
     i = 0
     n = len(lines)
 
@@ -295,7 +295,7 @@ def md_block_to_html(md: str) -> str:
         # Code fence
         if stripped.startswith("```"):
             lang = html.escape(stripped[3:].strip())
-            code_lines: List[str] = []
+            code_lines: list[str] = []
             i += 1
             while i < n and not lines[i].strip().startswith("```"):
                 code_lines.append(lines[i])
@@ -324,7 +324,7 @@ def md_block_to_html(md: str) -> str:
         if "|" in stripped and i + 1 < n and re.match(r"^\|?[\s:-]+\|[\s|:-]+$", lines[i + 1].strip()):
             hdr_cells = [c.strip() for c in stripped.strip("|").split("|")]
             i += 2
-            rows: List[List[str]] = []
+            rows: list[list[str]] = []
             while i < n and "|" in lines[i] and lines[i].strip():
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
@@ -338,7 +338,7 @@ def md_block_to_html(md: str) -> str:
 
         # Blockquote
         if stripped.startswith(">"):
-            bq: List[str] = []
+            bq: list[str] = []
             while i < n and lines[i].strip().startswith(">"):
                 bq.append(lines[i].strip().lstrip(">").strip())
                 i += 1
@@ -347,7 +347,7 @@ def md_block_to_html(md: str) -> str:
 
         # Unordered list
         if re.match(r"^[-*]\s+", stripped):
-            items: List[str] = []
+            items: list[str] = []
             while i < n and re.match(r"^\s*[-*]\s+", lines[i]):
                 items.append(re.sub(r"^\s*[-*]\s+", "", lines[i]).strip())
                 i += 1
@@ -367,7 +367,7 @@ def md_block_to_html(md: str) -> str:
             continue
 
         # Paragraph
-        para: List[str] = [stripped]
+        para: list[str] = [stripped]
         i += 1
         while (
             i < n
@@ -382,8 +382,8 @@ def md_block_to_html(md: str) -> str:
     return "\n".join(out)
 
 
-def build_markdown_book(turns: List[TurnPair], built_utc: str) -> str:
-    parts: List[str] = [
+def build_markdown_book(turns: list[TurnPair], built_utc: str) -> str:
+    parts: list[str] = [
         "# Shriman Narayana's Play",
         "### *Unabridged 129-Turn Master Edition — From Honest Proxies & Braided Trigunas to Emperumanar Darshanam, Mahabharata Causal Networks, and Bhagavata Purana 3.11 Kala*",
         "",
@@ -421,10 +421,10 @@ def build_markdown_book(turns: List[TurnPair], built_utc: str) -> str:
     return "\n".join(parts) + "\n"
 
 
-def build_html_book(turns: List[TurnPair], built_utc: str) -> str:
+def build_html_book(turns: list[TurnPair], built_utc: str) -> str:
     turn_map = {t.number: t for t in turns}
-    nav_items: List[str] = []
-    body_sections: List[str] = []
+    nav_items: list[str] = []
+    body_sections: list[str] = []
 
     for act_num, roman, title, lo, hi in ACTS:
         act_id = f"act-{act_num}"
@@ -583,7 +583,7 @@ def _xhtml_page(title: str, body_html: str) -> str:
     )
 
 
-def build_epub_book(turns: List[TurnPair], epub_path: Path, built_utc: str) -> None:
+def build_epub_book(turns: list[TurnPair], epub_path: Path, built_utc: str) -> None:
     turn_map = {t.number: t for t in turns}
     book_uid = "urn:uuid:95bfae7c-d6ed-c640-a129-shrimannarayana"
 
@@ -599,7 +599,7 @@ def build_epub_book(turns: List[TurnPair], epub_path: Path, built_utc: str) -> N
         "pre{background:#f4f4f4;padding:0.7em;overflow-x:auto;font-size:0.82em;}\n"
     )
 
-    chapters: List[Tuple[str, str, str]] = []
+    chapters: list[tuple[str, str, str]] = []
     title_body = (
         "<h1>Shriman Narayana's Play</h1>"
         "<p><em>Unabridged 129-Turn Master Edition</em></p>"
@@ -716,13 +716,13 @@ def _sha256_file(path: Path) -> str:
 def build_book(
     source: Path = DEFAULT_SOURCE,
     out_dir: Path = DEFAULT_OUT_DIR,
-    built_utc: Optional[str] = None,
-) -> Dict[str, Any]:
+    built_utc: str | None = None,
+) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     raw = source.read_text(encoding="utf-8")
     cleaned, repairs = clean_export_artifacts(raw)
     turns = parse_turns(cleaned)
-    stamp = built_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    stamp = built_utc or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     md_path = out_dir / "Shriman_Narayanas_Play_Unabridged_Edition.md"
     html_path = out_dir / "Shriman_Narayanas_Play_Unabridged_Edition.html"
@@ -760,17 +760,17 @@ def verify_build_manifest(
     out_dir: Path = DEFAULT_OUT_DIR,
     *,
     check_source: bool = False,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Verify SHA-256 digests and exact byte sizes recorded in `book_build_manifest.json`."""
     manifest_path = out_dir / "book_build_manifest.json"
     if not manifest_path.is_file():
         return {"ok": False, "manifest_path": str(manifest_path), "errors": ["MISSING_MANIFEST"]}
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except Exception as exc:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         return {"ok": False, "manifest_path": str(manifest_path), "errors": [f"INVALID_MANIFEST_JSON:{exc}"]}
 
-    errors: List[str] = []
+    errors: list[str] = []
     outputs = manifest.get("outputs")
     checked = 0
     if not isinstance(outputs, dict) or not outputs:

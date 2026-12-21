@@ -21,9 +21,9 @@ import argparse
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 AUDIT_SCHEMA = "proxy_audit.v1"
 AUDITOR_VERSION = "1.0.0"
@@ -44,7 +44,7 @@ VALID_DOMAINS = {
 }
 
 
-def _sha256_canonical(obj: Dict[str, Any]) -> str:
+def _sha256_canonical(obj: dict[str, Any]) -> str:
     raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
 
@@ -53,8 +53,8 @@ def _nonempty_str(val: Any) -> bool:
     return isinstance(val, str) and bool(val.strip())
 
 
-def evaluate_gate_p1_triangulation(spec: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_gate_p1_triangulation(spec: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     planes = spec.get("observation_planes")
     if not isinstance(planes, list):
         vetoes.append("GATE_P1_MISSING_PLANES: 'observation_planes' must be a list of plane objects.")
@@ -88,8 +88,8 @@ def evaluate_gate_p1_triangulation(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def evaluate_gate_p2_counter_metrics(spec: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_gate_p2_counter_metrics(spec: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     pairs = spec.get("target_counter_pairs")
     if not isinstance(pairs, list) or len(pairs) == 0:
         vetoes.append("GATE_P2_MISSING_COUNTER_PAIRS: 'target_counter_pairs' must pair every target with a counter-metric.")
@@ -119,8 +119,8 @@ def evaluate_gate_p2_counter_metrics(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def evaluate_gate_p3_perturbation_recovery(spec: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_gate_p3_perturbation_recovery(spec: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     probes = spec.get("perturbation_recovery_probes")
     if not isinstance(probes, list) or len(probes) == 0:
         vetoes.append(
@@ -146,9 +146,9 @@ def evaluate_gate_p3_perturbation_recovery(spec: Dict[str, Any]) -> Dict[str, An
     }
 
 
-def evaluate_gate_p4_causality_and_scale(spec: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
-    advisories: List[str] = []
+def evaluate_gate_p4_causality_and_scale(spec: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
+    advisories: list[str] = []
 
     causal = spec.get("causal_validation")
     if not isinstance(causal, dict):
@@ -163,7 +163,7 @@ def evaluate_gate_p4_causality_and_scale(spec: Dict[str, Any]) -> Dict[str, Any]
             vetoes.append("GATE_P4_MISSING_DECOUPLING_CHECK: causal_validation.decoupling_check_protocol is required.")
 
     scales = spec.get("scale_levels_covered")
-    if not isinstance(scales, list) or len(set(str(s).strip().lower() for s in scales if _nonempty_str(s))) < 2:
+    if not isinstance(scales, list) or len({str(s).strip().lower() for s in scales if _nonempty_str(s)}) < 2:
         advisories.append(
             "GATE_P4_SCALE_ADVISORY: Cover at least 2 scale levels (e.g., component, interaction, whole_system) "
             "to guard against micro/macro scale mismatch."
@@ -177,8 +177,8 @@ def evaluate_gate_p4_causality_and_scale(spec: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
-def evaluate_gate_p5_holdout_and_stress_test(spec: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
+def evaluate_gate_p5_holdout_and_stress_test(spec: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
     governance = spec.get("holdout_and_audit")
     if not isinstance(governance, dict):
         vetoes.append("GATE_P5_MISSING_GOVERNANCE: 'holdout_and_audit' object is required.")
@@ -205,15 +205,15 @@ def evaluate_gate_p5_holdout_and_stress_test(spec: Dict[str, Any]) -> Dict[str, 
     }
 
 
-def audit_proxy_specification(spec: Dict[str, Any]) -> Dict[str, Any]:
-    vetoes: List[str] = []
-    advisories: List[str] = []
+def audit_proxy_specification(spec: dict[str, Any]) -> dict[str, Any]:
+    vetoes: list[str] = []
+    advisories: list[str] = []
 
     if not isinstance(spec, dict):
         return {
             "schema": AUDIT_SCHEMA,
             "auditor_version": AUDITOR_VERSION,
-            "evaluated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "evaluated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "verdict": "REJECTED_PROXY_RISK",
             "all_gates_passed": False,
             "veto_count": 1,
@@ -242,7 +242,7 @@ def audit_proxy_specification(spec: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "schema": AUDIT_SCHEMA,
         "auditor_version": AUDITOR_VERSION,
-        "evaluated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "evaluated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "spec_sha256": _sha256_canonical(spec),
         "spec_name": spec.get("spec_name", "unnamed"),
         "domain": domain,
@@ -261,7 +261,7 @@ def audit_proxy_specification(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def sample_openalgo_quant_spec() -> Dict[str, Any]:
+def sample_openalgo_quant_spec() -> dict[str, Any]:
     return {
         "schema_version": AUDIT_SCHEMA,
         "spec_name": "OpenAlgo_NSE_Intraday_VWAP_Microstructure_v1",
@@ -308,7 +308,7 @@ def sample_openalgo_quant_spec() -> Dict[str, Any]:
     }
 
 
-def sample_symbiotic_ai_spec() -> Dict[str, Any]:
+def sample_symbiotic_ai_spec() -> dict[str, Any]:
     return {
         "schema_version": AUDIT_SCHEMA,
         "spec_name": "Symbiotic_v6_libosmos_Distillation_Audit",
@@ -355,7 +355,7 @@ def sample_symbiotic_ai_spec() -> Dict[str, Any]:
     }
 
 
-def run_self_test() -> Dict[str, Any]:
+def run_self_test() -> dict[str, Any]:
     r1 = audit_proxy_specification(sample_openalgo_quant_spec())
     assert r1["all_gates_passed"] is True, r1
 

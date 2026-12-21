@@ -21,7 +21,7 @@ import argparse
 import json
 import math
 from fractions import Fraction
-from typing import Any, Dict, List
+from typing import Any
 
 SOLAR_DAY_SECONDS = Fraction(86400, 1)
 JULIAN_YEAR_SECONDS = Fraction(31557600, 1)  # 365.25 * 86400
@@ -58,7 +58,7 @@ BRAHMA_YEAR_YEARS = BRAHMA_AHORATRA_YEARS * 360  # 3,110,400,000,000
 PARARDHA_YEARS = BRAHMA_YEAR_YEARS * 50          # 155,520,000,000,000
 DVIPARARDHA_YEARS = BRAHMA_YEAR_YEARS * 100      # 311,040,000,000,000
 
-UNITS_IN_SECONDS: Dict[str, Fraction] = {
+UNITS_IN_SECONDS: dict[str, Fraction] = {
     "paramanu": PARAMANU_SEC,
     "anu": ANU_SEC,
     "trasarenu": TRASARENU_SEC,
@@ -90,7 +90,7 @@ UNITS_IN_SECONDS: Dict[str, Fraction] = {
     "dviparardha": DVIPARARDHA_YEARS * JULIAN_YEAR_SECONDS,
 }
 
-MACRO_UNITS_IN_HUMAN_YEARS: Dict[str, Fraction] = {
+MACRO_UNITS_IN_HUMAN_YEARS: dict[str, Fraction] = {
     "human_year": Fraction(1, 1),
     "deva_day": DEVA_DAY_YEARS,
     "deva_year": DEVA_YEAR_YEARS,
@@ -108,7 +108,7 @@ MACRO_UNITS_IN_HUMAN_YEARS: Dict[str, Fraction] = {
 }
 
 
-def convert_kala(amount: float | int | str, from_unit: str, to_unit: str) -> Dict[str, Any]:
+def convert_kala(amount: float | str, from_unit: str, to_unit: str) -> dict[str, Any]:
     fu = from_unit.strip().lower()
     tu = to_unit.strip().lower()
     if fu not in UNITS_IN_SECONDS:
@@ -130,7 +130,7 @@ def convert_kala(amount: float | int | str, from_unit: str, to_unit: str) -> Dic
     }
 
 
-def verify_kalpa_zero_remainder() -> Dict[str, Any]:
+def verify_kalpa_zero_remainder() -> dict[str, Any]:
     fourteen_manvantaras_cy = 14 * 71
     fifteen_sandhis_cy = Fraction(15 * 4, 10)  # 15 * 0.4 = 6
     total_cy = fourteen_manvantaras_cy + fifteen_sandhis_cy
@@ -145,7 +145,7 @@ def verify_kalpa_zero_remainder() -> Dict[str, Any]:
     }
 
 
-def current_cosmic_address(ce_year: int = 2026) -> Dict[str, Any]:
+def current_cosmic_address(ce_year: int = 2026) -> dict[str, Any]:
     # Traditional Kali Yuga epoch start: 3102 BCE (no year 0 -> 3102 + ce_year - 1)
     kali_elapsed = 3102 + ce_year - 1
     completed_manvantaras = 6
@@ -178,13 +178,13 @@ def current_cosmic_address(ce_year: int = 2026) -> Dict[str, Any]:
     }
 
 
-def scale_ladder_summary() -> Dict[str, Any]:
+def scale_ladder_summary() -> dict[str, Any]:
     paramanu_s = float(PARAMANU_SEC)
     dviparardha_s = float(UNITS_IN_SECONDS["dviparardha"])
     orders_paramanu_to_dviparardha = math.log10(dviparardha_s / paramanu_s)
     orders_paramanu_vs_planck = math.log10(paramanu_s / PLANCK_TIME_SECONDS)
 
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for name, sec in UNITS_IN_SECONDS.items():
         rows.append(
             {
