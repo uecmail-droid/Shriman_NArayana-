@@ -22,6 +22,45 @@ from typing import Any
 
 SUITE_PATH = Path(__file__).resolve().parent / "siddhanta_eval_suite.json"
 
+EPISTEMIC_TIERS: tuple[str, ...] = ("T0_PRIMARY", "T1_EMPIRICAL", "T2_SYNTHESIS", "T3_UNVERIFIED")
+
+_PRIMARY_SUTRA_MARKERS: tuple[str, ...] = (
+    "sri bhashya",
+    "bhagavad gita",
+    "gita bhashya",
+    "upanishad",
+    "vishnu purana",
+    "bhagavata purana",
+    "narayana anuvaka",
+    "vedartha sangraha",
+    "tattvatraya",
+    "tiruvaymozhi",
+    "saranagati gadyam",
+    "rahasyatraya",
+    "yatindramata dipika",
+    "bhagavad guna darpana",
+    "26 tattvas",
+)
+
+
+def classify_citation_tier(citation: str | None, *, explicit_tier: str | None = None) -> str:
+    """Classify a case citation into shared `T0..T3` epistemic provenance tiers.
+
+    Preserves an explicit valid `epistemic_tier`, otherwise maps primary śāstra/Purvacharya
+    citations to `T0_PRIMARY`, commentary/empirical turn notes to `T1_EMPIRICAL`, and missing
+    or unrecognized citations conservatively to `T3_UNVERIFIED` (`UNKNOWN` remains `UNKNOWN`).
+    """
+    if explicit_tier in EPISTEMIC_TIERS:
+        return str(explicit_tier)
+    cit = (citation or "").strip().lower()
+    if not cit:
+        return "T3_UNVERIFIED"
+    if any(marker in cit for marker in _PRIMARY_SUTRA_MARKERS):
+        return "T0_PRIMARY"
+    if "turn #" in cit or "commentar" in cit:
+        return "T1_EMPIRICAL"
+    return "T3_UNVERIFIED"
+
 
 def load_suite(path: Path = SUITE_PATH) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -43,6 +82,8 @@ def score_single_response(case: dict[str, Any], response_text: str) -> dict[str,
     coverage = matched_groups / total_groups if total_groups else 1.0
     passed = (matched_groups == total_groups) and (len(drift_hits) == 0)
 
+    citation = str(case.get("citation") or "")
+    tier = classify_citation_tier(citation, explicit_tier=case.get("epistemic_tier"))
     return {
         "case_id": case["id"],
         "category": case["category"],
@@ -52,7 +93,8 @@ def score_single_response(case: dict[str, Any], response_text: str) -> dict[str,
         "total_groups": total_groups,
         "missing_anchor_groups": missing_groups,
         "drift_violations": drift_hits,
-        "citation": case["citation"],
+        "citation": citation,
+        "epistemic_tier": tier,
     }
 
 
@@ -73,6 +115,9 @@ def evaluate_responses(responses_by_id: dict[str, str], suite: dict[str, Any] | 
         results.append(r)
 
     total = len(suite["cases"])
+    tier_counts: dict[str, int] = dict.fromkeys(EPISTEMIC_TIERS, 0)
+    for r in results:
+        tier_counts[r["epistemic_tier"]] = tier_counts.get(r["epistemic_tier"], 0) + 1
     return {
         "suite_version": suite["suite_version"],
         "total_cases": total,
@@ -80,6 +125,7 @@ def evaluate_responses(responses_by_id: dict[str, str], suite: dict[str, Any] | 
         "pass_rate": round(passed_count / total, 4) if total else 0.0,
         "drift_violation_cases": drift_count,
         "verdict": "PASS_ZERO_DRIFT" if (passed_count == total and drift_count == 0) else "DRIFT_OR_GAPS_DETECTED",
+        "epistemic_tier_counts": tier_counts,
         "results": results,
     }
 
