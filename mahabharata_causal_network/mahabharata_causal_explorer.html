@@ -60,6 +60,8 @@
   <button data-loop="Loop2">Loop 2: Fulfilled-Desire Trap</button>
   <button data-loop="Loop3">Loop 3: Comparison &amp; Theater</button>
   <button data-loop="Loop4">Loop 4: Single-Switch Reversal</button>
+  <input id="nodeSearch" type="search" placeholder="Search node / case study..." aria-label="Search nodes" style="margin-left:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:0.84rem;min-width:200px;" />
+  <button id="resetView" type="button" title="Reset view (Esc)">Reset</button>
 </div>
 
 <main>
@@ -215,15 +217,43 @@ function selectNode(id) {
     <div class="card"><h4>Mechanism</h4><p>${n.role}</p></div>
     <div class="card"><h4>Mahabharata Case Study</h4><p>${n.proof}</p></div>
     <div class="card"><h4>Incoming Triggers (${incoming.length})</h4>
-      ${incoming.length ? `<ul class="links">${incoming.map(e => `<li><strong>${nodeMap[e.s].label}</strong> &rarr; <em>${e.rel}</em></li>`).join("")}</ul>` : "<p style='color:#8b9bb0'>Root / Upstream source node</p>"}
+      ${incoming.length ? `<ul class="links">${incoming.map(e => `<li><button type="button" class="jump-link" data-jump="${e.s}" style="background:none;border:none;color:var(--accent);cursor:pointer;padding:0;font:inherit;font-weight:600;text-decoration:underline;">${nodeMap[e.s].label}</button> &rarr; <em>${e.rel}</em></li>`).join("")}</ul>` : "<p style='color:#8b9bb0'>Root / Upstream source node</p>"}
     </div>
     <div class="card"><h4>Outgoing Consequences (${outgoing.length})</h4>
-      ${outgoing.length ? `<ul class="links">${outgoing.map(e => `<li><em>${e.rel}</em> &rarr; <strong>${nodeMap[e.t].label}</strong></li>`).join("")}</ul>` : "<p style='color:#8b9bb0'>Terminal sink node</p>"}
+      ${outgoing.length ? `<ul class="links">${outgoing.map(e => `<li><em>${e.rel}</em> &rarr; <button type="button" class="jump-link" data-jump="${e.t}" style="background:none;border:none;color:var(--accent);cursor:pointer;padding:0;font:inherit;font-weight:600;text-decoration:underline;">${nodeMap[e.t].label}</button></li>`).join("")}</ul>` : "<p style='color:#8b9bb0'>Terminal sink node</p>"}
     </div>
   `;
+  inspector.querySelectorAll(".jump-link").forEach(btn => {
+    btn.addEventListener("click", () => selectNode(btn.dataset.jump));
+  });
 }
 
-document.querySelectorAll("#controls button").forEach(btn => {
+function resetView() {
+  document.getElementById("nodeSearch").value = "";
+  document.querySelectorAll("#controls button[data-filter], #controls button[data-loop]").forEach(b => b.classList.remove("active"));
+  document.querySelector('#controls button[data-filter="all"]').classList.add("active");
+  nodeEls.forEach(x => x.el.classList.remove("dimmed"));
+  edgeEls.forEach(x => { x.el.classList.remove("dimmed"); x.el.classList.remove("highlight"); });
+}
+
+document.getElementById("resetView").addEventListener("click", resetView);
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") resetView(); });
+document.getElementById("nodeSearch").addEventListener("input", ev => {
+  const q = ev.target.value.trim().toLowerCase();
+  if (!q) { resetView(); return; }
+  document.querySelectorAll("#controls button[data-filter], #controls button[data-loop]").forEach(b => b.classList.remove("active"));
+  const matched = new Set(
+    NODES.filter(n => `${n.id} ${n.label} ${n.sub} ${n.guna} ${n.role} ${n.proof}`.toLowerCase().includes(q)).map(n => n.id)
+  );
+  nodeEls.forEach(x => x.el.classList.toggle("dimmed", !matched.has(x.n.id)));
+  edgeEls.forEach(x => {
+    const active = matched.has(x.ed.s) && matched.has(x.ed.t);
+    x.el.classList.toggle("dimmed", !active);
+    x.el.classList.toggle("highlight", active);
+  });
+});
+
+document.querySelectorAll("#controls button[data-filter], #controls button[data-loop]").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#controls button").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");

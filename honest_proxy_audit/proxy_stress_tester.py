@@ -20,13 +20,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 AUDIT_SCHEMA = "proxy_audit.v1"
-AUDITOR_VERSION = "1.0.0"
+AUDITOR_VERSION = "1.0.1"
 
 REQUIRED_STRESS_TEST_KEYS = (
     "adversary_test",
@@ -61,6 +62,7 @@ def evaluate_gate_p1_triangulation(spec: dict[str, Any]) -> dict[str, Any]:
         return {"gate_id": "P1", "passed": False, "vetoes": vetoes, "plane_count": 0}
 
     distinct_names = set()
+    distinct_metrics: set[str] = set()
     for idx, p in enumerate(planes):
         if not isinstance(p, dict):
             vetoes.append(f"GATE_P1_INVALID_PLANE: observation_planes[{idx}] must be an object.")
@@ -71,13 +73,21 @@ def evaluate_gate_p1_triangulation(spec: dict[str, Any]) -> dict[str, Any]:
             vetoes.append(f"GATE_P1_UNNAMED_PLANE: observation_planes[{idx}].plane_name is required.")
         else:
             distinct_names.add(name)
-        if not isinstance(metrics, list) or not any(_nonempty_str(m) for m in metrics):
+        valid_metrics = [m.strip().lower() for m in metrics if _nonempty_str(m)] if isinstance(metrics, list) else []
+        if not valid_metrics:
             vetoes.append(f"GATE_P1_EMPTY_METRICS: plane '{name or idx}' must list >= 1 concrete metric.")
+        else:
+            distinct_metrics.update(valid_metrics)
 
     if len(distinct_names) < 3:
         vetoes.append(
             f"GATE_P1_SINGLE_METRIC_COLLAPSE_VETO: Only {len(distinct_names)} distinct observation plane(s); "
             "at least 3 orthogonal planes are required to prevent single-metric collapse."
+        )
+    elif len(distinct_metrics) < 3:
+        vetoes.append(
+            f"GATE_P1_METRIC_REUSE_VETO: Only {len(distinct_metrics)} distinct metric name(s) across "
+            f"{len(distinct_names)} planes; relabeling the same metric does not satisfy triangulation."
         )
 
     return {
@@ -85,6 +95,7 @@ def evaluate_gate_p1_triangulation(spec: dict[str, Any]) -> dict[str, Any]:
         "passed": len(vetoes) == 0,
         "vetoes": vetoes,
         "plane_count": len(distinct_names),
+        "distinct_metric_count": len(distinct_metrics),
     }
 
 
@@ -108,7 +119,12 @@ def evaluate_gate_p2_counter_metrics(spec: dict[str, Any]) -> dict[str, Any]:
             vetoes.append(f"GATE_P2_GOODHART_VETO: pair[{idx}] ('{target}') lacks a paired counter_metric.")
         if _nonempty_str(target) and _nonempty_str(counter) and target.strip().lower() == counter.strip().lower():
             vetoes.append(f"GATE_P2_SELF_PAIR_VETO: pair[{idx}] counter_metric cannot equal target_metric ('{target}').")
-        if threshold is None or (isinstance(threshold, str) and not threshold.strip()):
+        if (
+            threshold is None
+            or isinstance(threshold, bool)
+            or (isinstance(threshold, str) and not threshold.strip())
+            or (isinstance(threshold, float) and not math.isfinite(threshold))
+        ):
             vetoes.append(f"GATE_P2_MISSING_THRESHOLD: pair[{idx}] ('{target}') requires an explicit veto_threshold.")
 
     return {

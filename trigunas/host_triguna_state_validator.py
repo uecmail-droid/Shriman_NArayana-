@@ -33,7 +33,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-VALIDATOR_VERSION = "1.0.1"
+VALIDATOR_VERSION = "1.0.2"
 HOST_SCHEMA_VERSION = "host_triguna_state.v1"
 COMPATIBLE_ORACLE_CONTRACT = "siddha_verifier.v3.1"
 REQUIRED_EPISTEMIC_TAG = "PROXY_INFERRED_NOT_DIRECT_GUNA_ASSAY"
@@ -147,7 +147,7 @@ def evaluate_gate_tg01_simplex_conservation(payload: dict[str, Any]) -> dict[str
             vetoes.append(f"GATE_TG01_INVALID_BASELINE_VALUE: slow_baseline_simplex.{k} must be a finite number.")
         else:
             fv = float(v)
-            if fv <= MIN_STRAND_EPSILON or fv >= 1.0:
+            if fv <= MIN_STRAND_EPSILON or fv >= 1.0 - MIN_STRAND_EPSILON:
                 vetoes.append(
                     f"GATE_TG01_NON_ISOLATION_VETO: slow_baseline_simplex.{k}={fv} violates embodied "
                     "non-isolation invariant (all three strands must remain strictly > 0 and < 1)."
@@ -185,7 +185,7 @@ def evaluate_gate_tg01_simplex_conservation(payload: dict[str, Any]) -> dict[str
                 if len(base_vals) == 3:
                     instantaneous = {k: round(base_vals[k] + delta_vals[k], 8) for k in GUNA_KEYS}
                     for k, iv in instantaneous.items():
-                        if iv <= MIN_STRAND_EPSILON or iv >= 1.0:
+                        if iv <= MIN_STRAND_EPSILON or iv >= 1.0 - MIN_STRAND_EPSILON:
                             vetoes.append(
                                 f"GATE_TG01_INSTANTANEOUS_ISOLATION_VETO: g(t).{k}={iv:.6f} hits or crosses "
                                 "boundary; embodied host cannot eliminate any Triguna strand."
@@ -240,7 +240,11 @@ def evaluate_gate_tg02_baseline_transient_separation(payload: dict[str, Any]) ->
                 f"GATE_TG02_SINGLE_TIMEPOINT_PRIOR_VETO: Domain 1 prior update blocked; "
                 f"longitudinal_window_days={window_days} < {MIN_LONGITUDINAL_DAYS} days."
             )
-        if not _is_finite_number(distinct_days) or int(distinct_days) < MIN_DISTINCT_SAMPLING_DAYS:
+        if (
+            not _is_finite_number(distinct_days)
+            or float(distinct_days) != int(distinct_days)
+            or int(distinct_days) < MIN_DISTINCT_SAMPLING_DAYS
+        ):
             vetoes.append(
                 f"GATE_TG02_INSUFFICIENT_SAMPLES_VETO: Domain 1 prior update requires >= "
                 f"{MIN_DISTINCT_SAMPLING_DAYS} distinct sampling days (received {distinct_days})."
@@ -277,12 +281,12 @@ def evaluate_gate_tg03_proxy_honesty(payload: dict[str, Any]) -> dict[str, Any]:
             f"(got '{payload.get('epistemic_tag')}')."
         )
 
-    # Reject any direct Guna chemical assay or fabricated karmic lab biomarker claim
-    # v1.0.1 fix: exempt exact REQUIRED_EPISTEMIC_TAG token so 'not_direct_guna_assay' is not false-flagged
+    # v1.0.2 fix: strip exact REQUIRED_EPISTEMIC_TAG occurrences rather than skipping
+    # only standalone matches, preventing false positives when prose quotes the tag.
     required_low = REQUIRED_EPISTEMIC_TAG.lower()
     for token in _iter_strings_recursive(payload):
-        low = token.strip().lower()
-        if low == required_low:
+        low = token.strip().lower().replace(required_low, "")
+        if not low:
             continue
         for banned in FORBIDDEN_DIRECT_ASSAY_TERMS:
             if banned in low:
@@ -299,9 +303,14 @@ def evaluate_gate_tg03_proxy_honesty(payload: dict[str, Any]) -> dict[str, Any]:
         for plane_name, plane_keys in OBSERVATION_PLANES.items():
             for key in plane_keys:
                 val = proxies.get(key)
-                if val is not None and val != "":
-                    active_planes.append(plane_name)
-                    break
+                if val is None or isinstance(val, bool):
+                    continue
+                if isinstance(val, str) and not val.strip():
+                    continue
+                if isinstance(val, float) and not math.isfinite(val):
+                    continue
+                active_planes.append(plane_name)
+                break
 
         if len(active_planes) < 3:
             vetoes.append(
@@ -591,7 +600,8 @@ def main() -> None:
     if args.input:
         data = json.loads(Path(args.input).read_text(encoding="utf-8"))
         res = verify_host_triguna_state_v1(data)
-        print(json.dumps(res, indent=2) if args.json else f"[{res['verdict']}] hard_vetoes={res['hard_veto_count']} sha256={res['payload_sha256'][:12]}")
+        digest = res.get("payload_sha256", "none")[:12]
+        print(json.dumps(res, indent=2) if args.json else f"[{res['verdict']}] hard_vetoes={res['hard_veto_count']} sha256={digest}")
         sys.exit(0 if res["all_gates_passed"] else 1)
 
     parser.print_help()

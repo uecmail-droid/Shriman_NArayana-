@@ -17,4 +17,10 @@ Maps the finite, deterministic psychological causal network operating inside the
 | :--- | :--- |
 | `Mahabharata_20_Node_Causal_Network.md` | Complete reference covering all 20 nodes, 4 deterministic circuits, *Garvam*/*Bhayam* & *Moha*/*Krodha* deep-dives, *Atma-apahara* in the dice hall, 14 character dossiers, *Kalyana Gunas* vs. interleaving *Trigunas*, and the *Satvika Tyaga* operational guide. |
 | `mahabharata_guna_network.graphml` | Standards-compliant Cytoscape GraphML file encoding all 20 nodes, 26 directed causal/antidote edges, circuit labels, *Triguna* drivers, and *Mahabharata* case studies. |
-| `mahabharata_causal_explorer.html` | Self-contained interactive visual graph explorer (filter by Binding / Pivot / Liberating circuit, highlight any of the 4 deterministic loops, and click any node to inspect incoming triggers, outgoing consequences, and *Mahabharata* case studies). |
+| `mahabharata_causal_explorer.html` | Self-contained interactive visual graph explorer (filter by Binding / Pivot / Liberating circuit, highlight any of the 4 deterministic loops, live search + Reset/`Esc`, and click nodes or inspector jump-links to walk triggers, consequences, and *Mahabharata* case studies). |
+| `test_mahabharata_network.py` | Unit test suite (`unittest`) validating GraphML XML schema, 20-node / 26-edge / 4-loop integrity, and 1-to-1 node/edge parity with `mahabharata_causal_explorer.html`. |
+
+## Quick Verification
+```powershell
+python -m unittest mahabharata_causal_network\test_mahabharata_network.py -v
+```

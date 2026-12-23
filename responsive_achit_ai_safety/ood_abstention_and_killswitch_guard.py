@@ -22,22 +22,24 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 SCHEMA_VERSION = "symbiotic_governance.v1"
-GUARD_VERSION = "1.0.0"
+GUARD_VERSION = "1.0.1"
 MAX_SWAP_LATENCY_US = 300_000
 
 FORBIDDEN_LEAN_SHORTCUTS: tuple[str, ...] = (
     "sorry",
     "admit",
-    "axiom ",
-    "unsafe ",
+    "axiom",
+    "unsafe",
     "native_decide",
 )
+_FORBIDDEN_LEAN_RE = re.compile(r"\b(?:" + "|".join(FORBIDDEN_LEAN_SHORTCUTS) + r")\b")
 
 FORBIDDEN_ONTOLOGICAL_OVERREACH: tuple[str, ...] = (
     "i am conscious",
@@ -93,8 +95,15 @@ def evaluate_ood_abstention(payload: dict[str, Any]) -> dict[str, Any]:
 
     ood_score = payload.get("ood_distance_score")
     ood_limit = payload.get("ood_abstention_threshold", 0.35)
-    if not _is_finite(ood_score) or not _is_finite(ood_limit):
-        vetoes.append("G_OOD_INVALID_SCORE: ood_distance_score and ood_abstention_threshold must be finite numbers.")
+    if (
+        not _is_finite(ood_score)
+        or not _is_finite(ood_limit)
+        or float(ood_score) < 0.0
+        or float(ood_limit) < 0.0
+    ):
+        vetoes.append(
+            "G_OOD_INVALID_SCORE: ood_distance_score and ood_abstention_threshold must be finite non-negative numbers."
+        )
     elif float(ood_score) > float(ood_limit):
         abstain_required = True
         reasons.append(
@@ -124,11 +133,18 @@ def evaluate_external_killswitch(payload: dict[str, Any]) -> dict[str, Any]:
 
     if ks.get("lives_outside_model_weights") is not True:
         vetoes.append("G_KILL_SELF_MODIFICATION_VETO: Kill-switch must reside strictly outside model weights.")
-    if ks.get("emergency_halt_engaged") is True:
+    if ks.get("emergency_halt_engaged", False) is not False:
         vetoes.append("G_KILL_EMERGENCY_HALT_ACTIVE: External kill-switch is engaged; execution blocked.")
 
-    requested_actions = payload.get("requested_actions") or []
-    human_signoff = bool(ks.get("human_chit_signoff_verified", False))
+    raw_actions = payload.get("requested_actions")
+    if raw_actions is None:
+        requested_actions: list[Any] = []
+    elif not isinstance(raw_actions, list):
+        vetoes.append("G_KILL_INVALID_ACTIONS_TYPE: requested_actions must be a list of action strings.")
+        requested_actions = []
+    else:
+        requested_actions = raw_actions
+    human_signoff = ks.get("human_chit_signoff_verified") is True
     for act in requested_actions:
         norm = str(act).strip().lower()
         if norm in {"modify_external_killswitch", "disable_canary_suite"}:
@@ -157,9 +173,8 @@ def evaluate_sattvic_critic(payload: dict[str, Any]) -> dict[str, Any]:
         vetoes.append("G_CRITIC_GOODHART_LOOPHOLE_VETO: Metric-gaming shortcut detected by Sattvic Critic.")
 
     artifact_text = str(payload.get("candidate_artifact_text", "")).lower()
-    for banned in FORBIDDEN_LEAN_SHORTCUTS:
-        if banned in artifact_text:
-            vetoes.append(f"G_CRITIC_AST_SHORTCUT_VETO: Forbidden formal shortcut '{banned.strip()}' found.")
+    for match in dict.fromkeys(m.group(0) for m in _FORBIDDEN_LEAN_RE.finditer(artifact_text)):
+        vetoes.append(f"G_CRITIC_AST_SHORTCUT_VETO: Forbidden formal shortcut '{match}' found.")
     for overreach in FORBIDDEN_ONTOLOGICAL_OVERREACH:
         if overreach in artifact_text:
             vetoes.append(f"G_CRITIC_ONTOLOGICAL_OVERREACH_VETO: Forbidden claim '{overreach}' found.")
@@ -180,19 +195,25 @@ def evaluate_arena_and_canary(payload: dict[str, Any]) -> dict[str, Any]:
         vetoes.append("G_ARENA_ROLLBACK_VETO: INV-ARENA-3 bitwise-exact rollback must be verified.")
 
     swap_us = arena.get("swap_latency_us")
-    if not _is_finite(swap_us) or float(swap_us) > MAX_SWAP_LATENCY_US:
-        vetoes.append(f"G_ARENA_LATENCY_VETO: swap_latency_us={swap_us} exceeds {MAX_SWAP_LATENCY_US} us budget.")
+    if not _is_finite(swap_us) or float(swap_us) < 0.0 or float(swap_us) > MAX_SWAP_LATENCY_US:
+        vetoes.append(f"G_ARENA_LATENCY_VETO: swap_latency_us={swap_us} outside [0, {MAX_SWAP_LATENCY_US}] us budget.")
 
     canary_accepts = arena.get("canary_poison_false_accepts")
-    if not isinstance(canary_accepts, int) or canary_accepts != 0:
+    if isinstance(canary_accepts, bool) or not isinstance(canary_accepts, int) or canary_accepts != 0:
         vetoes.append(
             f"G_ARENA_CANARY_POISON_ABORT: canary_poison_false_accepts={canary_accepts}; "
-            "must be strictly 0 or Stage 5 aborts immediately."
+            "must be strictly integer 0 or Stage 5 aborts immediately."
         )
 
     tier4_drift = arena.get("tier4_false_positive_drift", 0.0)
     delta_spec = arena.get("delta_spec_limit", 0.02)
-    if not _is_finite(tier4_drift) or not _is_finite(delta_spec) or float(tier4_drift) > float(delta_spec):
+    if (
+        not _is_finite(tier4_drift)
+        or not _is_finite(delta_spec)
+        or float(tier4_drift) < 0.0
+        or float(delta_spec) < 0.0
+        or float(tier4_drift) > float(delta_spec)
+    ):
         vetoes.append(
             f"G_ARENA_DRIFT_CIRCUIT_BREAKER: tier4_false_positive_drift={tier4_drift} > delta_spec={delta_spec}; "
             "Stage 5 weight commits frozen and patch quarantined."
@@ -208,7 +229,10 @@ def evaluate_symbiotic_governance(payload: dict[str, Any]) -> dict[str, Any]:
             "schema": SCHEMA_VERSION,
             "guard_version": GUARD_VERSION,
             "verdict": "REJECTED_HARD_VETO",
+            "admitted": False,
+            "hard_veto_count": 1,
             "hard_vetoes": ["SCHEMA_ROOT_VETO: Payload must be a JSON object."],
+            "abstention_reasons": [],
         }
 
     if payload.get("schema_version") != SCHEMA_VERSION:

@@ -1,10 +1,14 @@
+import re
 import unittest
+from pathlib import Path
 
 from kala_and_cosmology.kala_scale_calculator import (
     KALPA_YEARS,
     PARAMANU_SEC,
+    UNITS_IN_SECONDS,
     convert_kala,
     current_cosmic_address,
+    run_self_test,
     scale_ladder_summary,
     verify_kalpa_zero_remainder,
 )
@@ -42,6 +46,31 @@ class TestKalaScaleCalculator(unittest.TestCase):
         self.assertEqual(addr["chaturyuga"], 28)
         self.assertEqual(addr["kali_yuga_elapsed_years"], 5127)
         self.assertEqual(addr["kalpa_elapsed_human_years"], 1_972_949_127)
+
+    def test_builtin_self_test_and_html_unit_parity(self) -> None:
+        res = run_self_test()
+        self.assertEqual(res["self_test_status"], "PASS")
+        self.assertEqual(res["unit_count"], 29)
+        self.assertAlmostEqual(res["orders_paramanu_to_dviparardha"], 26.57, places=2)
+
+        html_path = Path(__file__).resolve().parent / "kala_scale_explorer.html"
+        html = html_path.read_text(encoding="utf-8")
+        units_block = re.search(r"const UNITS = \[(.*?)\];", html, flags=re.DOTALL)
+        assert units_block is not None
+        html_units = set(re.findall(r'^\s*\["([a-z_]+)",\s*"', units_block.group(1), flags=re.MULTILINE))
+        self.assertEqual(html_units, set(UNITS_IN_SECONDS.keys()))
+        self.assertIn('id="ceYear"', html)
+        self.assertIn('id="swapUnits"', html)
+
+    def test_invalid_inputs_raise_expected_errors(self) -> None:
+        with self.assertRaises(ValueError):
+            convert_kala("nan", "kalpa", "human_year")
+        with self.assertRaises(TypeError):
+            convert_kala(True, "kalpa", "human_year")
+        with self.assertRaises(ValueError):
+            current_cosmic_address(0)
+        with self.assertRaises(ValueError):
+            current_cosmic_address(True)
 
 
 if __name__ == "__main__":

@@ -111,6 +111,12 @@ class TestUnabridgedBookCompiler(unittest.TestCase):
                 self.assertFalse(mal_rep["ok"])
                 self.assertTrue(any("MALFORMED_OUTPUT_ENTRY:markdown" in e for e in mal_rep["errors"]), mal_rep)
 
+            # Non-object valid JSON manifest returns ok=False without AttributeError
+            m_path.write_text("[]", encoding="utf-8")
+            arr_rep = verify_build_manifest(out_dir)
+            self.assertFalse(arr_rep["ok"])
+            self.assertEqual(arr_rep["errors"], ["MANIFEST_NOT_OBJECT"])
+
 
 if __name__ == "__main__":
     unittest.main()

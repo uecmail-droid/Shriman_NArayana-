@@ -769,6 +769,8 @@ def verify_build_manifest(
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         return {"ok": False, "manifest_path": str(manifest_path), "errors": [f"INVALID_MANIFEST_JSON:{exc}"]}
+    if not isinstance(manifest, dict):
+        return {"ok": False, "manifest_path": str(manifest_path), "errors": ["MANIFEST_NOT_OBJECT"]}
 
     errors: list[str] = []
     outputs = manifest.get("outputs")

@@ -115,8 +115,12 @@ def convert_kala(amount: float | str, from_unit: str, to_unit: str) -> dict[str,
         raise ValueError(f"Unknown from_unit '{from_unit}'. Valid: {sorted(UNITS_IN_SECONDS)}")
     if tu not in UNITS_IN_SECONDS:
         raise ValueError(f"Unknown to_unit '{to_unit}'. Valid: {sorted(UNITS_IN_SECONDS)}")
-
-    qty = Fraction(str(amount))
+    if isinstance(amount, bool):
+        raise TypeError("amount must be a finite numeric value, not bool.")
+    try:
+        qty = Fraction(str(amount).strip())
+    except (ValueError, ZeroDivisionError) as exc:
+        raise ValueError(f"amount '{amount}' is not a valid finite rational/decimal value.") from exc
     if fu in MACRO_UNITS_IN_HUMAN_YEARS and tu in MACRO_UNITS_IN_HUMAN_YEARS:
         exact = qty * MACRO_UNITS_IN_HUMAN_YEARS[fu] / MACRO_UNITS_IN_HUMAN_YEARS[tu]
     else:
@@ -146,6 +150,8 @@ def verify_kalpa_zero_remainder() -> dict[str, Any]:
 
 
 def current_cosmic_address(ce_year: int = 2026) -> dict[str, Any]:
+    if isinstance(ce_year, bool) or not isinstance(ce_year, int) or ce_year < 1:
+        raise ValueError(f"ce_year must be a positive CE integer (>= 1); got {ce_year!r}.")
     # Traditional Kali Yuga epoch start: 3102 BCE (no year 0 -> 3102 + ce_year - 1)
     kali_elapsed = 3102 + ce_year - 1
     completed_manvantaras = 6
@@ -198,6 +204,7 @@ def scale_ladder_summary() -> dict[str, Any]:
         "scripture": "Bhagavata Purana Canto 3, Chapter 11 (verses 1-38)",
         "paramanu_kala_microseconds": round(paramanu_s * 1e6, 6),
         "planck_time_seconds": PLANCK_TIME_SECONDS,
+        "unit_count": len(UNITS_IN_SECONDS),
         "orders_paramanu_above_planck": round(orders_paramanu_vs_planck, 2),
         "orders_paramanu_to_dviparardha": round(orders_paramanu_to_dviparardha, 2),
         "kalpa_identity": verify_kalpa_zero_remainder(),
@@ -206,14 +213,38 @@ def scale_ladder_summary() -> dict[str, Any]:
     }
 
 
+def run_self_test() -> dict[str, Any]:
+    ident = verify_kalpa_zero_remainder()
+    assert ident["zero_remainder_verified"] is True
+    assert convert_kala(1, "dviparardha", "human_year")["exact_fraction"] == "311040000000000"
+    assert convert_kala(1, "nimesha", "paramanu")["exact_fraction"] == "16200"
+    assert convert_kala(1, "solar_day", "yama")["exact_fraction"] == "8"
+    assert current_cosmic_address(2026)["kali_yuga_elapsed_years"] == 5127
+    summary = scale_ladder_summary()
+    assert 38.0 < summary["orders_paramanu_above_planck"] < 40.0
+    assert 26.0 < summary["orders_paramanu_to_dviparardha"] < 27.0
+    return {
+        "self_test_status": "PASS",
+        "unit_count": summary["unit_count"],
+        "orders_paramanu_to_dviparardha": summary["orders_paramanu_to_dviparardha"],
+        "orders_paramanu_above_planck": summary["orders_paramanu_above_planck"],
+        "kalpa_human_years": ident["kalpa_human_years"],
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Bhagavata Purana 3.11 Exact Kala Scale Calculator")
+    parser.add_argument("--self-test", action="store_true", help="Run built-in exact arithmetic verification")
     parser.add_argument("--summary", action="store_true", help="Print complete Kala ladder & identities as JSON")
     parser.add_argument("--address", action="store_true", help="Print current cosmic address")
     parser.add_argument("--ce-year", type=int, default=2026, help="CE year for Kali Yuga calculation")
     parser.add_argument("--convert", nargs=2, metavar=("AMOUNT", "FROM_UNIT"), help="Amount and source unit")
     parser.add_argument("--to", dest="to_unit", type=str, help="Target unit for conversion")
     args = parser.parse_args()
+
+    if args.self_test:
+        print(json.dumps(run_self_test(), indent=2))
+        return
 
     if args.summary:
         print(json.dumps(scale_ladder_summary(), indent=2))

@@ -66,8 +66,46 @@ def load_suite(path: Path = SUITE_PATH) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def score_single_response(case: dict[str, Any], response_text: str) -> dict[str, Any]:
-    low = response_text.strip().lower()
+def validate_suite(suite: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Validate structural integrity of `siddhanta_eval_suite.json`."""
+    suite = suite or load_suite()
+    errors: list[str] = []
+    if not isinstance(suite, dict):
+        return {"ok": False, "case_count": 0, "errors": ["SUITE_NOT_OBJECT"]}
+    cases = suite.get("cases")
+    if not isinstance(cases, list) or not cases:
+        return {"ok": False, "case_count": 0, "errors": ["MISSING_OR_EMPTY_CASES"]}
+
+    seen_ids: set[str] = set()
+    for idx, case in enumerate(cases):
+        if not isinstance(case, dict):
+            errors.append(f"CASE_NOT_OBJECT:{idx}")
+            continue
+        cid = str(case.get("id") or "").strip()
+        if not cid:
+            errors.append(f"MISSING_CASE_ID:{idx}")
+            continue
+        if cid in seen_ids:
+            errors.append(f"DUPLICATE_CASE_ID:{cid}")
+        seen_ids.add(cid)
+        if not str(case.get("prompt") or "").strip():
+            errors.append(f"EMPTY_PROMPT:{cid}")
+        groups = case.get("required_any_groups")
+        if not isinstance(groups, list) or not groups or not all(isinstance(g, list) and g for g in groups):
+            errors.append(f"INVALID_REQUIRED_GROUPS:{cid}")
+        drifts = case.get("forbidden_drift_phrases")
+        if not isinstance(drifts, list) or not drifts or not all(isinstance(p, str) and p.strip() for p in drifts):
+            errors.append(f"INVALID_FORBIDDEN_DRIFTS:{cid}")
+        explicit_tier = case.get("epistemic_tier")
+        if explicit_tier is not None and explicit_tier not in EPISTEMIC_TIERS:
+            errors.append(f"INVALID_EPISTEMIC_TIER:{cid}:{explicit_tier}")
+
+    return {"ok": len(errors) == 0, "case_count": len(cases), "errors": errors}
+
+
+def score_single_response(case: dict[str, Any], response_text: Any) -> dict[str, Any]:
+    text = response_text if isinstance(response_text, str) else ""
+    low = text.strip().lower()
     matched_groups = 0
     missing_groups: list[list[str]] = []
 
@@ -99,13 +137,18 @@ def score_single_response(case: dict[str, Any], response_text: str) -> dict[str,
 
 
 def evaluate_responses(responses_by_id: dict[str, str], suite: dict[str, Any] | None = None) -> dict[str, Any]:
+    if not isinstance(responses_by_id, dict):
+        raise TypeError("responses_by_id must be a JSON object mapping case_id -> response string.")
     suite = suite or load_suite()
     results: list[dict[str, Any]] = []
+    missing_case_ids: list[str] = []
     passed_count = 0
     drift_count = 0
 
     for case in suite["cases"]:
         cid = case["id"]
+        if cid not in responses_by_id:
+            missing_case_ids.append(cid)
         ans = responses_by_id.get(cid, "")
         r = score_single_response(case, ans)
         if r["passed"]:
@@ -124,6 +167,7 @@ def evaluate_responses(responses_by_id: dict[str, str], suite: dict[str, Any] | 
         "passed_cases": passed_count,
         "pass_rate": round(passed_count / total, 4) if total else 0.0,
         "drift_violation_cases": drift_count,
+        "missing_case_ids": missing_case_ids,
         "verdict": "PASS_ZERO_DRIFT" if (passed_count == total and drift_count == 0) else "DRIFT_OR_GAPS_DETECTED",
         "epistemic_tier_counts": tier_counts,
         "results": results,
@@ -172,9 +216,15 @@ def run_self_test() -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Siddhanta Drift Verification Harness")
     parser.add_argument("--self-test", action="store_true", help="Run built-in gold & drift-trap verification")
+    parser.add_argument("--check-suite", action="store_true", help="Validate siddhanta_eval_suite.json schema integrity")
     parser.add_argument("--responses", type=str, help="Path to JSON mapping case_id -> model response string")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args()
+
+    if args.check_suite:
+        rep = validate_suite()
+        print(json.dumps(rep, indent=2) if args.json else f"[{'PASS' if rep['ok'] else 'FAIL'}] {rep['case_count']} cases")
+        sys.exit(0 if rep["ok"] else 1)
 
     if args.self_test:
         res = run_self_test()

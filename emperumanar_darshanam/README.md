@@ -17,5 +17,6 @@ Derived from **Independent R&D Audit** Turns #26–#30, #42–#92, and #115–#1
 ## Quick Verification
 ```powershell
 python -m unittest emperumanar_darshanam\test_siddhanta_drift_audit.py -v
+python emperumanar_darshanam\run_siddhanta_drift_audit.py --check-suite --json
 python emperumanar_darshanam\run_siddhanta_drift_audit.py --self-test --json
 ```

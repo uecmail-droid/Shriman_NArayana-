@@ -45,7 +45,10 @@
       <label for="qty">Amount</label>
       <input id="qty" type="number" step="any" value="1" />
       <label for="fromUnit">From Unit</label>
-      <select id="fromUnit"></select>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+        <select id="fromUnit" style="margin-bottom:0;flex:1;"></select>
+        <button id="swapUnits" type="button" title="Swap units" style="padding:8px 12px;border-radius:6px;border:1px solid var(--border);background:#0d1117;color:var(--gold);cursor:pointer;font-size:1rem;">&#8646;</button>
+      </div>
       <label for="toUnit">To Unit</label>
       <select id="toUnit"></select>
       <div class="result-box" id="convOut"></div>
@@ -56,12 +59,15 @@
 
     <div class="card">
       <h2>Current Cosmic Address (Bhagavata Purana 3.11.34&ndash;37)</h2>
+      <label for="ceYear">CE Year (3102 BCE Kali epoch; no year 0)</label>
+      <input id="ceYear" type="number" min="1" step="1" value="2026" />
       <div class="addr-grid">
         <div class="stat"><div class="k">Brahma Epoch</div><div class="v">2nd Parardha, Year 51</div></div>
         <div class="stat"><div class="k">Current Day (Kalpa)</div><div class="v">Shveta-Varaha Kalpa</div></div>
         <div class="stat"><div class="k">Manvantara</div><div class="v">7th &middot; Vaivasvata</div></div>
         <div class="stat"><div class="k">Chaturyuga / Yuga</div><div class="v">28th &middot; Kali Yuga</div></div>
-        <div class="stat"><div class="k">Kalpa Elapsed (2026 CE)</div><div class="v">1,972,949,127 yrs (45.67%)</div></div>
+        <div class="stat"><div class="k">Kali Elapsed / Left</div><div class="v" id="kaliElapsed">5,127 / 426,873 yrs</div></div>
+        <div class="stat"><div class="k">Kalpa Elapsed (<span id="ceLabel">2026</span> CE)</div><div class="v" id="kalpaElapsed">1,972,949,127 yrs (45.67%)</div></div>
         <div class="stat"><div class="k">Kalpa Identity</div><div class="v">14&times;71 + 15&times;0.4 = 1,000 CY</div></div>
       </div>
       <div class="verse" style="margin-top:14px;">
@@ -81,6 +87,7 @@ const DAY = 86400;
 const YR = 365.25 * DAY;
 const UNITS = [
   ["paramanu", "Paramanu-kala (1/6 Trasarenu)", 4 / 151875, "26.34 µs"],
+  ["anu", "Anu (2 Paramanus)", 8 / 151875, "52.67 µs"],
   ["trasarenu", "Trasarenu (Sunbeam dust mote)", 8 / 50625, "158.02 µs"],
   ["truti", "Truti (3 Trasarenus)", 8 / 16875, "474.07 µs"],
   ["vedha", "Vedha (100 Trutis)", 32 / 675, "47.41 ms"],
@@ -91,9 +98,11 @@ const UNITS = [
   ["laghu", "Laghu (15 Kashthas)", 96, "1.6 min"],
   ["nadika", "Nadika / Danda (Water-clock)", 1440, "24 min"],
   ["muhurta", "Muhurta (2 Nadikas)", 2880, "48 min"],
+  ["yama", "Yama (1/8 Solar Day)", 10800, "3 hours"],
   ["solar_day", "Human Solar Day (60 Nadikas)", DAY, "24 hours"],
   ["pitri_day", "Pitri Day (1 Lunar Month)", 30 * DAY, "30 days"],
   ["human_year", "Human Year (1 Deva Day)", YR, "1 year"],
+  ["deva_day", "Deva Day (1 Human Year)", YR, "1 year"],
   ["deva_year", "Deva Year (Divya Varsha)", 360 * YR, "360 years"],
   ["kali_yuga", "Kali Yuga (1,200 Deva yrs)", 432000 * YR, "432,000 yrs"],
   ["dvapara_yuga", "Dvapara Yuga (2,400 Deva yrs)", 864000 * YR, "864,000 yrs"],
@@ -102,6 +111,7 @@ const UNITS = [
   ["chaturyuga", "Chaturyuga (4:3:2:1 Cycle)", 4320000 * YR, "4.32M yrs"],
   ["manvantara", "Manvantara (71 Chaturyugas)", 306720000 * YR, "306.72M yrs"],
   ["kalpa", "Kalpa (1 Day of Brahma = 1,000 CY)", 4320000000 * YR, "4.32B yrs"],
+  ["brahma_ahoratra", "Brahma Ahoratra (Day + Night = 2 Kalpas)", 8640000000 * YR, "8.64B yrs"],
   ["brahma_year", "1 Brahma Year (360 Ahoratras)", 3110400000000 * YR, "3.1104T yrs"],
   ["parardha", "Parardha (50 Brahma Years)", 155520000000000 * YR, "155.52T yrs"],
   ["dviparardha", "Dviparardha (100 Brahma Years)", 311040000000000 * YR, "311.04T yrs"]
@@ -118,15 +128,43 @@ tSel.value = "chaturyuga";
 
 const map = Object.fromEntries(UNITS.map(u => [u[0], u]));
 function updateConv() {
-  const q = parseFloat(document.getElementById("qty").value) || 0;
+  const raw = document.getElementById("qty").value.trim();
+  const q = raw === "" ? 0 : parseFloat(raw);
+  if (!Number.isFinite(q)) {
+    document.getElementById("convOut").textContent = "Enter a finite numeric amount.";
+    return;
+  }
   const val = q * map[fSel.value][2] / map[tSel.value][2];
   const fmt = (Math.abs(val) >= 1e9 || (Math.abs(val) > 0 && Math.abs(val) < 1e-4))
     ? val.toExponential(6)
     : val.toLocaleString(undefined, { maximumFractionDigits: 6 });
   document.getElementById("convOut").textContent = `${q} ${map[fSel.value][1]} = ${fmt} ${map[tSel.value][1]}`;
 }
+document.getElementById("swapUnits").addEventListener("click", () => {
+  const tmp = fSel.value; fSel.value = tSel.value; tSel.value = tmp; updateConv();
+});
 ["qty","fromUnit","toUnit"].forEach(id => document.getElementById(id).addEventListener("input", updateConv));
 updateConv();
+
+function updateAddress() {
+  const yrInput = parseInt(document.getElementById("ceYear").value, 10);
+  if (!Number.isInteger(yrInput) || yrInput < 1) {
+    document.getElementById("kaliElapsed").textContent = "Enter CE year >= 1";
+    document.getElementById("kalpaElapsed").textContent = "-";
+    document.getElementById("ceLabel").textContent = "?";
+    return;
+  }
+  const kaliElapsed = 3102 + yrInput - 1;
+  const kaliRem = 432000 - kaliElapsed;
+  const baseKalpa = 6 * 306720000 + 7 * 1728000 + 27 * 4320000 + 3888000;
+  const kalpaElapsed = baseKalpa + kaliElapsed;
+  const pct = ((kalpaElapsed / 4320000000) * 100).toFixed(2);
+  document.getElementById("ceLabel").textContent = yrInput.toString();
+  document.getElementById("kaliElapsed").textContent = `${kaliElapsed.toLocaleString()} / ${kaliRem.toLocaleString()} yrs`;
+  document.getElementById("kalpaElapsed").textContent = `${kalpaElapsed.toLocaleString()} yrs (${pct}%)`;
+}
+document.getElementById("ceYear").addEventListener("input", updateAddress);
+updateAddress();
 
 const minLog = Math.log10(UNITS[0][2]);
 const maxLog = Math.log10(UNITS[UNITS.length - 1][2]);

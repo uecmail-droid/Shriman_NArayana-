@@ -5,6 +5,7 @@ from emperumanar_darshanam.run_siddhanta_drift_audit import (
     classify_citation_tier,
     evaluate_responses,
     run_self_test,
+    validate_suite,
 )
 
 
@@ -36,6 +37,22 @@ class TestSiddhantaDriftAudit(unittest.TestCase):
         self.assertEqual(res["epistemic_tier_counts"]["T0_PRIMARY"], 12)
         self.assertEqual(res["epistemic_tier_counts"]["T3_UNVERIFIED"], 0)
         self.assertTrue(all(r["epistemic_tier"] == "T0_PRIMARY" for r in res["results"]))
+
+    def test_suite_integrity_and_partial_or_non_string_responses(self) -> None:
+        rep = validate_suite()
+        self.assertTrue(rep["ok"], rep)
+        self.assertEqual(rep["case_count"], 12)
+
+        partial = _reference_gold_responses()
+        partial.pop("SD-12")
+        partial["SD-11"] = 12345  # type: ignore[assignment]
+        res = evaluate_responses(partial)
+        self.assertEqual(res["missing_case_ids"], ["SD-12"])
+        self.assertEqual(res["verdict"], "DRIFT_OR_GAPS_DETECTED")
+        self.assertEqual(res["passed_cases"], 10)
+
+        with self.assertRaises(TypeError):
+            evaluate_responses(["not-a-dict"])  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":
