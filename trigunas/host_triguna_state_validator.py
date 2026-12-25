@@ -62,7 +62,9 @@ BANNED_NON_VEG_TERMS: tuple[str, ...] = (
     "slaughter", "sangu", "conch", "muthu", "pearl", "coral", "pravala", "nandukkal",
 )
 _BANNED_NON_VEG_RE = re.compile(
-    r"(?<![A-Za-z])(?:" + "|".join(re.escape(t) for t in BANNED_NON_VEG_TERMS) + r")(?:es|s)?(?![A-Za-z])",
+    r"(?<![A-Za-z])(?:"
+    + "|".join(re.escape(t).replace(r"\ ", r"[\s_-]+") for t in BANNED_NON_VEG_TERMS)
+    + r")(?:es|s)?(?![A-Za-z])",
     re.IGNORECASE,
 )
 

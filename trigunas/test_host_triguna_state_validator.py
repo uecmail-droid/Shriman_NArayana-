@@ -87,7 +87,7 @@ class TestHostTrigunaStateValidator(unittest.TestCase):
         benign["ahara_items"] = ["Collard Greens", "Sweetmeat Jaggery"]
         res_ok = verify_host_triguna_state_v1(benign)
         self.assertTrue(res_ok["gate_tg04_charter"]["passed"], res_ok["hard_vetoes"])
-        for bad_item in ("chicken_broth", "prawns", "fishes", "muthu_bhasma"):
+        for bad_item in ("chicken_broth", "bone_broth", "cod-liver", "prawns", "fishes", "muthu_bhasma"):
             bad = _base_valid_payload()
             bad["ingredients"] = [bad_item]
             res_bad = verify_host_triguna_state_v1(bad)

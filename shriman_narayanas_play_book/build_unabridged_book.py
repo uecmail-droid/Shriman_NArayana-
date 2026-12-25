@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Zero-Loss Unabridged Book Compiler for "Shriman Narayana's Play"
-Source: C:\\Users\\yuvan\\.gemini\\antigravity\\scratch\\exports\\Independent_RD_Audit.md
+Source: %USERPROFILE%\\.gemini\\antigravity\\scratch\\exports\\Independent_RD_Audit.md
 Outputs:
   1. Shriman_Narayanas_Play_Unabridged_Edition.md
   2. Shriman_Narayanas_Play_Unabridged_Edition.html
