@@ -82,5 +82,18 @@ class TestHostTrigunaStateValidator(unittest.TestCase):
             self.assertNotIn("Traceback", proc.stderr)
 
 
+    def test_non_veg_boundary_and_separator_matching(self) -> None:
+        benign = _base_valid_payload()
+        benign["ahara_items"] = ["Collard Greens", "Sweetmeat Jaggery"]
+        res_ok = verify_host_triguna_state_v1(benign)
+        self.assertTrue(res_ok["gate_tg04_charter"]["passed"], res_ok["hard_vetoes"])
+        for bad_item in ("chicken_broth", "prawns", "fishes", "muthu_bhasma"):
+            bad = _base_valid_payload()
+            bad["ingredients"] = [bad_item]
+            res_bad = verify_host_triguna_state_v1(bad)
+            self.assertFalse(res_bad["gate_tg04_charter"]["passed"], bad_item)
+            self.assertEqual(res_bad["verdict"], "REJECTED_HARD_VETO", bad_item)
+
+
 if __name__ == "__main__":
     unittest.main()

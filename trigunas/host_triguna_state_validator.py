@@ -27,6 +27,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from collections.abc import Iterable
 from datetime import UTC, datetime
@@ -59,6 +60,10 @@ BANNED_NON_VEG_TERMS: tuple[str, ...] = (
     "animal gelatin", "bovine gelatin", "gelatin capsule",
     "egg white", "egg yolk", "kasturi", "deer musk", "gorochana", "animal bile",
     "slaughter", "sangu", "conch", "muthu", "pearl", "coral", "pravala", "nandukkal",
+)
+_BANNED_NON_VEG_RE = re.compile(
+    r"(?<![A-Za-z])(?:" + "|".join(re.escape(t) for t in BANNED_NON_VEG_TERMS) + r")(?:es|s)?(?![A-Za-z])",
+    re.IGNORECASE,
 )
 
 FORCEFUL_YOGA_SET: set[str] = {
@@ -373,7 +378,7 @@ def evaluate_gate_tg04_charter_inheritance(payload: dict[str, Any]) -> dict[str,
         if isinstance(items, list):
             for item in items:
                 low = str(item).strip().lower()
-                if any(term in low for term in BANNED_NON_VEG_TERMS):
+                if _BANNED_NON_VEG_RE.search(low):
                     vetoes.append(
                         f"GATE_TG04_GATE104_NON_VEG_VETO: '{item}' in '{field}' violates Strict Lacto-Vegetarian Policy."
                     )

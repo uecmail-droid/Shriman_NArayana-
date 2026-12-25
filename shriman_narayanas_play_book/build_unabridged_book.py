@@ -24,7 +24,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-DEFAULT_SOURCE = Path(r"C:\Users\yuvan\.gemini\antigravity\scratch\exports\Independent_RD_Audit.md")
+DEFAULT_SOURCE = Path.home() / ".gemini" / "antigravity" / "scratch" / "exports" / "Independent_RD_Audit.md"
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent
 
 ACTS: list[tuple[int, str, str, int, int]] = [
